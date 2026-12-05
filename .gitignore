@@ -6,3 +6,17 @@ coverage/
 *.log
 .env*
 !.env.example
+
+# Android secrets — NEVER commit these
+android/keystore.properties
+android/*.jks
+android/*.keystore
+*.jks
+*.keystore
+
+# Android generated files
+android/.gradle/
+android/build/
+android/app/build/
+android/app/release/
+android/.idea/

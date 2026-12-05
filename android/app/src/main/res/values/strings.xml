@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TOCA Travel Bangladesh</string>
+    <string name="title_activity_main">TOCA Travel Bangladesh</string>
+    <string name="package_name">com.toca.travel.bangladesh</string>
+    <string name="custom_url_scheme">com.toca.travel.bangladesh</string>
+</resources>

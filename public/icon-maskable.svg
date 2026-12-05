@@ -1,21 +1,61 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
   <defs>
-    <linearGradient id="grad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#173B2E" />
-      <stop offset="100%" stop-color="#267A5C" />
+    <linearGradient id="ecoBgFull" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#2D543E" />
+      <stop offset="60%" stop-color="#244533" />
+      <stop offset="100%" stop-color="#1B3628" />
     </linearGradient>
-    <radialGradient id="sun" cx="50%" cy="50%" r="50%">
-      <stop offset="0%" stop-color="#F59E0B" />
-      <stop offset="100%" stop-color="#DC2626" />
+
+    <radialGradient id="sunWarmthFull" cx="50%" cy="32%" r="45%">
+      <stop offset="0%" stop-color="#C86B4F" stop-opacity="0.85" />
+      <stop offset="60%" stop-color="#C86B4F" stop-opacity="0.25" />
+      <stop offset="100%" stop-color="#2D543E" stop-opacity="0" />
     </radialGradient>
+
+    <linearGradient id="linenNeedleFull" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F8F6F0" />
+      <stop offset="100%" stop-color="#E8E3D7" />
+    </linearGradient>
+
+    <linearGradient id="sageNeedleFull" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#CBD8CE" />
+      <stop offset="100%" stop-color="#9CB3A3" />
+    </linearGradient>
   </defs>
-  <!-- Full background for Android maskable squircle/circle cropping -->
-  <rect width="512" height="512" fill="url(#grad)" />
-  <!-- Scaled inside safe zone (padding 15%) -->
-  <g transform="translate(51, 51) scale(0.8)">
-    <circle cx="256" cy="210" r="75" fill="url(#sun)" opacity="0.9" />
-    <path d="M 256 110 L 290 195 L 375 195 L 305 245 L 330 330 L 256 280 L 182 330 L 207 245 L 137 195 L 222 195 Z" fill="#FDFBF7" opacity="0.95" />
-    <text x="256" y="405" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="54" font-weight="900" fill="#F6F4ED" text-anchor="middle" letter-spacing="6">TOCA</text>
-    <text x="256" y="445" font-family="system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif" font-size="20" font-weight="600" fill="#A7F3D0" text-anchor="middle" letter-spacing="4">BANGLADESH</text>
-  </g>
+
+  <!-- Full-bleed background -->
+  <rect width="512" height="512" fill="url(#ecoBgFull)" />
+
+  <!-- Subtle Warm Clay Sun Glow -->
+  <circle cx="256" cy="190" r="140" fill="url(#sunWarmthFull)" />
+  <circle cx="256" cy="180" r="38" fill="#C86B4F" opacity="0.9" />
+
+  <!-- Organic Wave Hills -->
+  <path d="M 64 360 C 140 310, 200 340, 256 315 C 320 290, 390 330, 448 300 L 448 400 L 64 400 Z" fill="#1E3B2C" opacity="0.75" />
+  <path d="M 64 375 C 160 335, 220 365, 280 345 C 340 325, 400 355, 448 335 L 448 410 L 64 410 Z" fill="#152B20" opacity="0.9" />
+
+  <!-- Minimal Zen Compass Ring -->
+  <circle cx="256" cy="224" r="96" fill="none" stroke="#CBD8CE" stroke-width="2" stroke-dasharray="3 6" opacity="0.5" />
+  <circle cx="256" cy="224" r="84" fill="none" stroke="#F8F6F0" stroke-width="1" opacity="0.25" />
+
+  <!-- Needles -->
+  <polygon points="256,128 265,220 256,228" fill="url(#linenNeedleFull)" />
+  <polygon points="256,128 247,220 256,228" fill="#E2DDD0" />
+
+  <polygon points="256,320 265,228 256,220" fill="#1A3326" opacity="0.8" />
+  <polygon points="256,320 247,228 256,220" fill="#13261C" opacity="0.95" />
+
+  <polygon points="352,224 260,217 256,224" fill="url(#sageNeedleFull)" />
+  <polygon points="352,224 260,231 256,224" fill="#88A390" />
+
+  <polygon points="160,224 252,217 256,224" fill="#DCE5DF" opacity="0.85" />
+  <polygon points="160,224 252,231 256,224" fill="#CBD8CE" />
+
+  <!-- Center -->
+  <circle cx="256" cy="224" r="7.5" fill="#F8F6F0" />
+  <circle cx="256" cy="224" r="3" fill="#2D543E" />
+
+  <!-- Typography -->
+  <text x="256" y="424" font-family="'Manrope', -apple-system, system-ui, sans-serif" font-size="44" font-weight="800" fill="#F8F6F0" text-anchor="middle" letter-spacing="11">TOCA</text>
+  <text x="256" y="454" font-family="'Manrope', -apple-system, system-ui, sans-serif" font-size="11.5" font-weight="600" fill="#CBD8CE" text-anchor="middle" letter-spacing="4.5">ECO · EXPLORE · BANGLADESH</text>
 </svg>

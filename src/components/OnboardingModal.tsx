@@ -12,7 +12,7 @@ export const OnboardingModal: React.FC = () => {
 
   const steps = [
     {
-      icon: <Compass className="w-10 h-10 text-emerald-400" />,
+      icon: <Compass className="w-10 h-10 text-[#2A523D]" />,
       title: t.onboarding.step1Title,
       desc: t.onboarding.step1Desc,
       tag: 'Local-First Discovery',
@@ -32,11 +32,11 @@ export const OnboardingModal: React.FC = () => {
   ];
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/75 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-md bg-gradient-to-b from-[#1b3e31] via-[#173B2E] to-[#122c22] text-white rounded-3xl p-6 sm:p-8 shadow-2xl border border-emerald-800/40 space-y-6">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm animate-fadeIn">
+      <div className="relative w-full max-w-md bg-[#FAF8F3] text-[#1D2A22] rounded-3xl p-6 sm:p-8 shadow-2xl border border-[#E8E3D7] space-y-6">
         <button
           onClick={dismissOnboarding}
-          className="absolute top-4 right-4 min-h-[44px] min-w-[44px] flex items-center justify-center text-white/60 hover:text-white"
+          className="absolute top-4 right-4 min-h-[44px] min-w-[44px] flex items-center justify-center text-[#6B7B71] hover:text-[#1D2A22]"
           aria-label="Skip onboarding"
         >
           <X className="w-5 h-5" />
@@ -44,31 +44,31 @@ export const OnboardingModal: React.FC = () => {
 
         {/* Brand Lockup */}
         <div className="text-center space-y-1 pt-2">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-md border border-white/15 mb-2">
-            <Compass className="w-8 h-8 text-emerald-300" />
+          <div className="inline-flex items-center justify-center w-14 h-14 rounded-3xl bg-[#E5EDE7] text-[#2A523D] border border-[#CBD8CE] mb-2 shadow-sm">
+            <Compass className="w-8 h-8 text-[#2A523D]" />
           </div>
-          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">
+          <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[#1D2A22]">
             {t.appName}
           </h2>
-          <p className="text-xs sm:text-sm text-emerald-200/90 font-medium">
+          <p className="text-xs sm:text-sm text-[#566D60] font-medium">
             {t.appTagline}
           </p>
         </div>
 
         {/* Carousel Slide */}
-        <div className="p-5 rounded-2xl bg-white/5 border border-white/10 backdrop-blur-sm space-y-3 min-h-[160px] flex flex-col justify-center">
+        <div className="p-5 rounded-3xl bg-white border border-[#E8E3D7] shadow-sm space-y-3 min-h-[160px] flex flex-col justify-center">
           <div className="flex items-center justify-between">
-            <span className="text-[10px] font-mono tracking-widest uppercase font-semibold text-emerald-300">
+            <span className="text-[10px] font-mono tracking-widest uppercase font-semibold text-[#2A523D]">
               {steps[currentStep].tag}
             </span>
-            <span className="text-xs font-mono text-white/50">
+            <span className="text-xs font-mono text-[#6B7B71]">
               {currentStep + 1} / {steps.length}
             </span>
           </div>
-          <h3 className="text-base sm:text-lg font-bold text-white">
+          <h3 className="text-base sm:text-lg font-bold text-[#1D2A22]">
             {steps[currentStep].title}
           </h3>
-          <p className="text-xs sm:text-sm text-stone-200/80 leading-relaxed">
+          <p className="text-xs sm:text-sm text-[#566D60] leading-relaxed">
             {steps[currentStep].desc}
           </p>
         </div>
@@ -80,7 +80,7 @@ export const OnboardingModal: React.FC = () => {
               key={i}
               onClick={() => setCurrentStep(i)}
               className={`h-2 rounded-full transition-all ${
-                currentStep === i ? 'w-6 bg-emerald-400' : 'w-2 bg-white/30'
+                currentStep === i ? 'w-6 bg-[#2A523D]' : 'w-2 bg-[#CBD8CE]'
               }`}
               aria-label={`Go to slide ${i + 1}`}
             />
@@ -93,13 +93,13 @@ export const OnboardingModal: React.FC = () => {
             <div className="flex items-center gap-2">
               <button
                 onClick={dismissOnboarding}
-                className="w-1/3 min-h-[44px] py-2.5 rounded-xl text-xs font-semibold text-white/70 hover:text-white"
+                className="w-1/3 min-h-[44px] py-2.5 rounded-full text-xs font-semibold text-[#6B7B71] hover:text-[#1D2A22]"
               >
                 {t.onboarding.skipBtn}
               </button>
               <button
                 onClick={() => setCurrentStep(currentStep + 1)}
-                className="w-2/3 min-h-[44px] py-2.5 rounded-xl bg-[#267A5C] hover:bg-[#1f664d] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors"
+                className="w-2/3 min-h-[44px] py-2.5 rounded-full bg-[#2A523D] hover:bg-[#234533] text-[#F8F6F0] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs transition-colors cursor-pointer"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-4 h-4" />
@@ -108,7 +108,7 @@ export const OnboardingModal: React.FC = () => {
           ) : (
             <button
               onClick={dismissOnboarding}
-              className="w-full min-h-[44px] py-3 rounded-xl bg-[#267A5C] hover:bg-[#1f664d] text-white font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-lg transition-colors"
+              className="w-full min-h-[44px] py-3 rounded-full bg-[#2A523D] hover:bg-[#234533] text-[#F8F6F0] font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
             >
               <span>{t.onboarding.startBtn}</span>
               <ArrowRight className="w-4 h-4" />

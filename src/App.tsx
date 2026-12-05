@@ -5,12 +5,9 @@ import { TopNav } from './components/TopNav';
 import { BottomNav } from './components/BottomNav';
 import { OnboardingModal } from './components/OnboardingModal';
 import { DestinationDetailModal } from './components/DestinationDetailModal';
-import { AndroidDeviceFrame } from './components/AndroidDeviceFrame';
 import { LoginModal } from './components/LoginModal';
 import { VideoReelModal } from './components/VideoReelModal';
-import { AiChatbotModal } from './components/AiChatbotModal';
 import { WeatherSafetyModal } from './components/WeatherSafetyModal';
-import { FloatingAiButton } from './components/FloatingAiButton';
 import { DESTINATIONS } from './data/destinations';
 
 import { ExploreTab } from './tabs/ExploreTab';
@@ -25,7 +22,6 @@ const AppContent: React.FC = () => {
     activeTab, 
     selectedDestination, 
     setSelectedDestination, 
-    viewMode, 
     toast,
     activeVideoReelDest,
     setActiveVideoReelDest,
@@ -49,32 +45,25 @@ const AppContent: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#F6F4ED] text-[#202923] flex flex-col font-sans">
-      {/* Toast Notification */}
+    <div className="min-h-screen bg-[#F8F6F0] text-[#1D2A22] flex flex-col font-sans selection:bg-[#E5EDE7] selection:text-[#2A523D]">
+      {/* Toast Notification - Floating soft pill */}
       {toast && (
-        <div className="fixed bottom-20 left-1/2 -translate-x-1/2 z-50 bg-[#173B2E] text-white px-4 py-2.5 rounded-xl shadow-xl text-xs sm:text-sm font-medium border border-emerald-700/50 animate-bounce">
-          {toast}
+        <div className="fixed bottom-20 md:bottom-8 left-1/2 -translate-x-1/2 z-50 bg-[#2A523D] text-[#F8F6F0] px-5 py-3 rounded-full shadow-lg shadow-[#2A523D]/15 text-xs sm:text-sm font-medium border border-[#3D6952] animate-slide-up flex items-center gap-2.5">
+          <span className="w-2 h-2 rounded-full bg-[#E5EDE7] animate-gentle-pulse" />
+          <span>{toast}</span>
         </div>
       )}
 
-      {/* Top App Bar adhering to Top Bar contract */}
+      {/* Top App Bar with calm organic view */}
       <TopNav />
 
-      {/* Main Content: Android Phone Frame OR Responsive Fullscreen */}
-      <main className="flex-1 w-full">
-        {viewMode === 'device' ? (
-          <AndroidDeviceFrame>
-            {renderActiveTab()}
-          </AndroidDeviceFrame>
-        ) : (
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
-            {renderActiveTab()}
-          </div>
-        )}
+      {/* Main Content: Generous whitespace & mindful flow */}
+      <main className="flex-1 w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-10">
+        {renderActiveTab()}
       </main>
 
-      {/* Fixed Bottom Tab Bar for Mobile view in Responsive mode */}
-      {viewMode === 'responsive' && <BottomNav isContainedInFrame={false} />}
+      {/* Persistent Bottom Tab Bar with soft organic backdrop */}
+      <BottomNav />
 
       {/* Global Onboarding Modal */}
       <OnboardingModal />
@@ -100,33 +89,30 @@ const AppContent: React.FC = () => {
         />
       )}
 
-      {/* Real-time AI Travel Chatbot Modal */}
-      <AiChatbotModal />
-
       {/* Safe Travel & Meteorological Weather Modal */}
       <WeatherSafetyModal />
 
-      {/* Quick-Access Floating AI Travel Assistant Button */}
-      <FloatingAiButton />
-
-      {/* Minimal Anti-slop Footer */}
-      {viewMode === 'responsive' && (
-        <footer className="border-t border-stone-200 bg-white py-6 text-xs text-stone-500 mb-16 md:mb-0">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-            <div>
-              <p className="font-semibold text-stone-700">TOCA — Travel & Explore Bangladesh</p>
-              <p className="text-[11px] text-stone-400">
-                Official Bangladesh tourism database & itineraries. Estimated budgets in BDT (৳).
-              </p>
+      {/* Eco-Calm Organic Footer */}
+      <footer className="border-t border-[#E8E3D7] bg-[#F3EFE7] py-8 text-xs text-[#6B7B71] mb-16 md:mb-0">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-center sm:text-left">
+          <div>
+            <div className="flex items-center justify-center sm:justify-start gap-2.5">
+              <span className="font-bold text-[#1D2A22] tracking-wide text-sm">TOCA</span>
+              <span className="text-[11px] font-medium text-[#2A523D] bg-[#E5EDE7] border border-[#CBD8CE] px-2.5 py-0.5 rounded-full">
+                Mindful Travel Bangladesh
+              </span>
             </div>
-            <div className="flex items-center gap-4 text-[11px] text-stone-400">
-              <span>National Hotline: 999</span>
-              <span>·</span>
-              <span>Tourist Police: +880 1320-163599</span>
-            </div>
+            <p className="text-[12px] text-[#6B7B71] mt-1.5 leading-relaxed">
+              Sustainable exploration, heritage preservation & natural sanctuaries of Bangladesh.
+            </p>
           </div>
-        </footer>
-      )}
+          <div className="flex items-center gap-3 text-[11px] text-[#6B7B71] font-mono">
+            <span className="hover:text-[#2A523D] transition-colors">National 999</span>
+            <span>·</span>
+            <span className="hover:text-[#2A523D] transition-colors">Tourist Police +880 1320-163599</span>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 };

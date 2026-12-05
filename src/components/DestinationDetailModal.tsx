@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { Share } from '@capacitor/share';
 import { Destination } from '../types';
 import { useLanguage } from '../context/LanguageContext';
 import { useApp } from '../context/AppContext';
@@ -57,7 +58,6 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
     createTrip,
     showToast,
     setSelectedDestination,
-    openAiChatWithPrompt,
     setIsWeatherModalOpen,
   } = useApp();
 
@@ -95,18 +95,27 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
     (d) => d.division === destination.division && d.id !== destination.id
   ).slice(0, 3);
 
-  const handleShare = () => {
-    if (navigator.share) {
-      navigator.share({
+  const handleShare = async () => {
+    try {
+      await Share.share({
         title: `TOCA — ${destination.name_en}`,
-        text: destination.short_description_en,
-        url: window.location.href,
-      }).catch(() => {
-        showToast('Link copied to clipboard');
+        text: `Discover ${destination.name_en} in ${destination.district_en}, ${destination.division} Division! ${destination.short_description_en}`,
+        url: 'https://toca.travel.bd',
+        dialogTitle: `Share ${destination.name_en}`,
       });
-    } else {
-      navigator.clipboard?.writeText(window.location.href);
-      showToast('Destination link copied to clipboard');
+    } catch {
+      if (navigator.share) {
+        navigator.share({
+          title: `TOCA — ${destination.name_en}`,
+          text: destination.short_description_en,
+          url: window.location.href,
+        }).catch(() => {
+          showToast('Link copied to clipboard');
+        });
+      } else {
+        navigator.clipboard?.writeText(window.location.href);
+        showToast('Destination link copied to clipboard');
+      }
     }
   };
 
@@ -120,7 +129,7 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4 bg-black/70 backdrop-blur-sm animate-fadeIn">
       <div 
-        className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-white rounded-2xl sm:rounded-3xl shadow-2xl border border-stone-200"
+        className="relative w-full max-w-3xl max-h-[92vh] overflow-y-auto bg-[#FAF8F3] backdrop-blur-2xl border border-[#E8E3D7] rounded-3xl shadow-2xl border border-[#E8E3D7]"
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
@@ -148,7 +157,7 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
               {currentPhoto && (
                 <button
                   onClick={() => setLightboxOpen(true)}
-                  className="absolute bottom-16 right-4 z-20 px-3 py-1.5 rounded-xl bg-black/60 hover:bg-black/80 text-white text-xs font-semibold backdrop-blur-md border border-white/20 flex items-center gap-1.5 shadow-md transition-all"
+                  className="absolute bottom-16 right-4 z-20 px-3 py-1.5 rounded-3xl bg-black/60 hover:bg-black/80 text-white text-xs font-semibold backdrop-blur-md border border-white/20 flex items-center gap-1.5 shadow-md transition-all"
                   title="Expand Full Photo"
                 >
                   <Maximize2 className="w-3.5 h-3.5" />
@@ -159,10 +168,10 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
               {/* Photo Caption Overlay */}
               {currentPhoto && (
                 <div className="absolute bottom-4 left-4 right-4 z-20 pointer-events-none">
-                  <p className="text-xs text-white/95 font-medium bg-black/60 backdrop-blur-md px-3.5 py-2 rounded-xl inline-block drop-shadow border border-white/10 max-w-full">
+                  <p className="text-xs text-white/95 font-medium bg-black/60 backdrop-blur-md px-3.5 py-2 rounded-3xl inline-block drop-shadow border border-white/10 max-w-full">
                     📷 {language === 'bn' ? currentPhoto.caption_bn : currentPhoto.caption_en}
                     {currentPhoto.authorCredit && (
-                      <span className="text-emerald-300 ml-1.5 text-[11px] font-mono">
+                      <span className="text-[#2A523D] ml-1.5 text-[11px] font-mono">
                         · © {currentPhoto.authorCredit}
                       </span>
                     )}
@@ -185,16 +194,16 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                   {onOpenVideoReel && (
                     <button
                       onClick={() => onOpenVideoReel(destination)}
-                      className="absolute bottom-3 right-3 z-20 px-3.5 py-1.5 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white font-semibold text-xs flex items-center gap-1.5 shadow-xl border border-emerald-500"
+                      className="absolute bottom-3 right-3 z-20 px-3.5 py-1.5 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white font-semibold text-xs flex items-center gap-1.5 shadow-xl border border-emerald-500"
                     >
-                      <Film className="w-3.5 h-3.5 text-emerald-300" />
+                      <Film className="w-3.5 h-3.5 text-[#2A523D]" />
                       <span>Open Reel Player</span>
                     </button>
                   )}
                 </>
               ) : (
-                <div className="text-center text-white/70 p-6 space-y-2">
-                  <Play className="w-8 h-8 text-stone-500 mx-auto" />
+                <div className="text-center text-[#3E5246] p-6 space-y-2">
+                  <Play className="w-8 h-8 text-[#6B7B71] mx-auto" />
                   <p className="text-xs">Authentic video reel loading...</p>
                 </div>
               )}
@@ -202,28 +211,28 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           )}
 
           {/* Media Switcher Tabs in Top-Left of media hero */}
-          <div className="absolute top-4 left-4 z-20 flex items-center p-1 bg-black/60 backdrop-blur-md rounded-xl border border-white/20 text-white text-xs shadow-lg">
+          <div className="absolute top-4 left-4 z-20 flex items-center p-1 bg-black/60 backdrop-blur-md rounded-full border border-white/20 text-white text-xs shadow-lg">
             <button
               onClick={() => setActiveMediaTab('photos')}
-              className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 ${
+              className={`px-3 py-1.5 rounded-full font-semibold transition-all flex items-center gap-1.5 ${
                 activeMediaTab === 'photos'
-                  ? 'bg-white text-stone-900 shadow-sm'
+                  ? 'bg-white text-[#1D2A22] shadow-sm'
                   : 'text-white/80 hover:text-white'
               }`}
             >
-              <ImageIcon className="w-3.5 h-3.5 text-emerald-700" />
+              <ImageIcon className="w-3.5 h-3.5 text-[#2A523D]" />
               <span>Real Photos ({images.length})</span>
             </button>
             {destination.shortVideo && (
               <button
                 onClick={() => setActiveMediaTab('video')}
-                className={`px-3 py-1.5 rounded-lg font-semibold transition-all flex items-center gap-1.5 ${
+                className={`px-3 py-1.5 rounded-full font-semibold transition-all flex items-center gap-1.5 ${
                   activeMediaTab === 'video'
-                    ? 'bg-white text-stone-900 shadow-sm'
+                    ? 'bg-white text-[#1D2A22] shadow-sm'
                     : 'text-white/80 hover:text-white'
                 }`}
               >
-                <Play className="w-3.5 h-3.5 fill-current text-rose-600" />
+                <Play className="w-3.5 h-3.5 fill-current text-[#C86B4F]" />
                 <span>4K Video Tour</span>
               </button>
             )}
@@ -232,12 +241,12 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
 
         {/* Photo Gallery Thumbnails Bar */}
         {activeMediaTab === 'photos' && images.length > 1 && (
-          <div className="px-4 sm:px-6 pt-3 flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar bg-stone-50 border-b border-stone-200">
+          <div className="px-4 sm:px-6 pt-3 flex items-center gap-2 overflow-x-auto pb-2 no-scrollbar bg-white border-b border-[#E8E3D7]">
             {images.map((img, idx) => (
               <button
                 key={idx}
                 onClick={() => setSelectedPhotoIndex(idx)}
-                className={`relative shrink-0 w-24 h-16 rounded-xl overflow-hidden border-2 transition-all group ${
+                className={`relative shrink-0 w-24 h-16 rounded-3xl overflow-hidden border-2 transition-all group ${
                   selectedPhotoIndex === idx
                     ? 'border-emerald-600 ring-2 ring-emerald-400 shadow-sm'
                     : 'border-transparent opacity-75 hover:opacity-100'
@@ -263,36 +272,36 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           {/* Header & Badges */}
           <div>
             <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <div className="flex flex-wrap items-center gap-2 text-xs text-stone-600">
-                <span className="font-semibold text-emerald-800 uppercase tracking-wider">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-[#566D60]">
+                <span className="font-semibold text-[#2A523D] uppercase tracking-wider">
                   {destination.division} {language === 'bn' ? 'বিভাগ' : 'Division'}
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>{language === 'bn' ? destination.district_bn : destination.district_en}</span>
                 <span aria-hidden="true">·</span>
-                <span className="font-medium text-stone-700">{destination.category}</span>
+                <span className="font-medium text-[#3E5246]">{destination.category}</span>
               </div>
-              <span className="text-xs font-mono font-bold text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-md border border-emerald-200">
+              <span className="text-xs font-mono font-bold text-[#2A523D] bg-[#E5EDE7] px-2.5 py-1 rounded-md border border-[#CBD8CE]">
                 ৳{destination.budget_min_bdt.toLocaleString()} – ৳{destination.budget_max_bdt.toLocaleString()} BDT
               </span>
             </div>
 
-            <h1 id="modal-title" className="text-2xl sm:text-3xl font-extrabold text-stone-900 tracking-tight">
+            <h1 id="modal-title" className="text-2xl sm:text-3xl font-extrabold text-[#1D2A22] tracking-tight">
               {language === 'bn' ? destination.name_bn : destination.name_en}
             </h1>
-            <p className="text-stone-500 text-sm mt-0.5 font-medium">
+            <p className="text-[#6B7B71] text-sm mt-0.5 font-medium">
               {language === 'bn' ? destination.name_en : destination.name_bn}
             </p>
           </div>
 
           {/* Quick Actions Row */}
-          <div className="flex flex-wrap items-center gap-2 pt-1 border-y border-stone-100 py-3">
+          <div className="flex flex-wrap items-center gap-2 pt-1 border-y border-[#E8E3D7] py-3">
             <button
               onClick={() => toggleSaveDestination(destination.id)}
-              className={`flex-1 min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
+              className={`flex-1 min-h-[44px] px-4 py-2 rounded-3xl text-xs font-semibold flex items-center justify-center gap-2 transition-all ${
                 isSaved
-                  ? 'bg-emerald-800 text-white shadow-sm'
-                  : 'bg-stone-100 hover:bg-stone-200 text-stone-800'
+                  ? 'bg-[#2A523D] hover:bg-[#234533] text-white shadow-sm'
+                  : 'bg-white hover:bg-white text-[#26382E]'
               }`}
             >
               <Bookmark className={`w-4 h-4 ${isSaved ? 'fill-current' : ''}`} />
@@ -301,7 +310,7 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
 
             <button
               onClick={() => setShowTripPicker(!showTripPicker)}
-              className="flex-1 min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold bg-[#267A5C] hover:bg-[#1f634b] text-white flex items-center justify-center gap-2 transition-all shadow-sm"
+              className="flex-1 min-h-[44px] px-4 py-2 rounded-full text-xs font-semibold bg-[#2A523D] hover:bg-[#234533] text-[#F8F6F0] flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
             >
               <CalendarPlus className="w-4 h-4" />
               <span>{t.destination.addToTrip}</span>
@@ -310,16 +319,16 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
             {destination.shortVideo && onOpenVideoReel && (
               <button
                 onClick={() => onOpenVideoReel(destination)}
-                className="min-h-[44px] px-4 py-2 rounded-xl text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white flex items-center justify-center gap-2 transition-all shadow-sm"
+                className="min-h-[44px] px-4 py-2 rounded-3xl text-xs font-semibold bg-stone-900 hover:bg-stone-800 text-white flex items-center justify-center gap-2 transition-all shadow-sm"
               >
-                <Play className="w-4 h-4 fill-current text-emerald-400" />
+                <Play className="w-4 h-4 fill-current text-[#2A523D]" />
                 <span>Reel</span>
               </button>
             )}
 
             <button
               onClick={handleShare}
-              className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl text-stone-700 bg-stone-100 hover:bg-stone-200 flex items-center justify-center transition-colors"
+              className="min-h-[44px] min-w-[44px] p-2.5 rounded-3xl text-[#3E5246] bg-white hover:bg-white flex items-center justify-center transition-colors"
               aria-label="Share place"
             >
               <Share2 className="w-4 h-4" />
@@ -327,7 +336,7 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
 
             <button
               onClick={handleOpenGoogleMaps}
-              className="min-h-[44px] min-w-[44px] p-2.5 rounded-xl text-emerald-800 bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-center transition-colors"
+              className="min-h-[44px] min-w-[44px] p-2.5 rounded-3xl text-[#2A523D] bg-[#E5EDE7] hover:bg-[#E5EDE7] border border-[#CBD8CE] flex items-center justify-center transition-colors"
               aria-label="Open in Google Maps"
               title="Open coordinates in Google Maps"
             >
@@ -337,14 +346,14 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
 
           {/* Add to Trip Picker Dropdown */}
           {showTripPicker && (
-            <div className="p-4 bg-emerald-50/60 rounded-2xl border border-emerald-200 space-y-3 animate-fadeIn">
+            <div className="p-4 bg-[#E5EDE7]/60 rounded-3xl border border-[#CBD8CE] space-y-3 animate-fadeIn">
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-emerald-900">
                   Select an itinerary to add this destination:
                 </span>
                 <button
                   onClick={() => setShowTripPicker(false)}
-                  className="text-stone-400 hover:text-stone-600 text-xs"
+                  className="text-[#8E9C93] hover:text-[#566D60] text-xs"
                 >
                   Cancel
                 </button>
@@ -359,10 +368,10 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                         addDestinationToTrip(trip.id, destination.id);
                         setShowTripPicker(false);
                       }}
-                      className="w-full text-left p-3 rounded-xl bg-white hover:bg-emerald-100/80 border border-emerald-100 text-xs font-semibold text-stone-800 flex items-center justify-between transition-colors shadow-2xs"
+                      className="w-full text-left p-3 rounded-3xl bg-white hover:bg-[#E5EDE7]/80 border border-[#CBD8CE] text-xs font-semibold text-[#26382E] flex items-center justify-between transition-colors shadow-sm shadow-[#2A523D]/4"
                     >
                       <span className="truncate">{trip.title}</span>
-                      <span className="text-[11px] font-mono text-emerald-800">
+                      <span className="text-[11px] font-mono text-[#2A523D]">
                         {trip.days.length} Days · + Add
                       </span>
                     </button>
@@ -370,7 +379,7 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                 </div>
               ) : (
                 <div className="text-center py-2 space-y-2">
-                  <p className="text-xs text-stone-600">No active itineraries created yet.</p>
+                  <p className="text-xs text-[#566D60]">No active itineraries created yet.</p>
                   <button
                     onClick={() => {
                       createTrip({
@@ -407,7 +416,7 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                       });
                       setShowTripPicker(false);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-emerald-800 text-white text-xs font-bold"
+                    className="px-3 py-1.5 rounded-lg bg-[#2A523D] hover:bg-[#234533] text-white text-xs font-bold"
                   >
                     Create New Trip for this spot
                   </button>
@@ -417,11 +426,11 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           )}
 
           {/* Live Weather & Safe Travel Card */}
-          <div className="bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/50 rounded-2xl p-4 sm:p-5 border border-emerald-200/80 shadow-2xs space-y-3.5">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-emerald-100">
+          <div className="bg-gradient-to-br from-emerald-50/80 via-white to-teal-50/50 rounded-3xl p-4 sm:p-5 border border-[#CBD8CE]/80 shadow-sm shadow-[#2A523D]/4 space-y-3.5">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-[#CBD8CE]">
               <div className="flex items-center gap-2">
                 <CloudSun className="w-5 h-5 text-amber-500" />
-                <h2 className="text-xs sm:text-sm font-bold text-stone-900 uppercase tracking-wider">
+                <h2 className="text-xs sm:text-sm font-bold text-[#1D2A22] uppercase tracking-wider">
                   {language === 'bn' ? 'লাইভ আবহাওয়া ও নিরাপত্তা সতর্কতা' : 'Live Weather & Safe Travel Advisory'}
                 </h2>
               </div>
@@ -429,17 +438,17 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                 {liveWeather && (
                   <span className={`px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${
                     liveWeather.safetyStatus === 'caution'
-                      ? 'bg-rose-50 text-rose-800 border-rose-200'
+                      ? 'bg-[#F7EBE7] text-rose-800 border-[#EDD4CC]'
                       : liveWeather.safetyStatus === 'advisory'
-                      ? 'bg-amber-50 text-amber-800 border-amber-200'
-                      : 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                      ? 'bg-amber-50 text-amber-800 border-amber-500/20'
+                      : 'bg-[#E5EDE7] text-[#2A523D] border-[#CBD8CE]'
                   }`}>
                     ● {language === 'bn' ? liveWeather.safetyTitle_bn : liveWeather.safetyTitle_en}
                   </span>
                 )}
                 <button
                   onClick={() => setIsWeatherModalOpen(true)}
-                  className="text-[11px] font-semibold text-emerald-800 hover:underline"
+                  className="text-[11px] font-semibold text-[#2A523D] hover:underline"
                 >
                   {language === 'bn' ? 'সকল বিভাগ' : 'All Divisions'}
                 </button>
@@ -448,59 +457,59 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
 
             {/* Weather Metrics */}
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="bg-white p-2.5 rounded-xl border border-stone-200/60 shadow-2xs">
-                <div className="text-[11px] text-stone-500 flex items-center justify-between">
+              <div className="bg-white p-2.5 rounded-3xl border border-[#E8E3D7]/60 shadow-sm shadow-[#2A523D]/4">
+                <div className="text-[11px] text-[#6B7B71] flex items-center justify-between">
                   <span>{language === 'bn' ? 'তাপমাত্রা' : 'Temp'}</span>
-                  <Thermometer className="w-3.5 h-3.5 text-rose-500" />
+                  <Thermometer className="w-3.5 h-3.5 text-[#C86B4F]" />
                 </div>
-                <div className="text-lg font-extrabold text-stone-900 mt-0.5">
+                <div className="text-lg font-extrabold text-[#1D2A22] mt-0.5">
                   {liveWeather ? `${liveWeather.temperatureC}°C` : '28°C'}
                 </div>
-                <div className="text-[10px] text-stone-400">
+                <div className="text-[10px] text-[#8E9C93]">
                   {language === 'bn' ? 'অনুভূত:' : 'Feels:'} {liveWeather?.apparentTemperatureC ?? 30}°C
                 </div>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-stone-200/60 shadow-2xs">
-                <div className="text-[11px] text-stone-500 flex items-center justify-between">
+              <div className="bg-white p-2.5 rounded-3xl border border-[#E8E3D7]/60 shadow-sm shadow-[#2A523D]/4">
+                <div className="text-[11px] text-[#6B7B71] flex items-center justify-between">
                   <span>{language === 'bn' ? 'আবহাওয়া' : 'Sky'}</span>
                   <CloudSun className="w-3.5 h-3.5 text-amber-500" />
                 </div>
-                <div className="text-xs font-bold text-stone-900 mt-1 truncate">
+                <div className="text-xs font-bold text-[#1D2A22] mt-1 truncate">
                   {liveWeather ? (language === 'bn' ? liveWeather.condition_bn : liveWeather.condition_en) : 'Clear Sky'}
                 </div>
-                <div className="text-[10px] text-emerald-700">Real-time BMD</div>
+                <div className="text-[10px] text-[#2A523D]">Real-time BMD</div>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-stone-200/60 shadow-2xs">
-                <div className="text-[11px] text-stone-500 flex items-center justify-between">
+              <div className="bg-white p-2.5 rounded-3xl border border-[#E8E3D7]/60 shadow-sm shadow-[#2A523D]/4">
+                <div className="text-[11px] text-[#6B7B71] flex items-center justify-between">
                   <span>{language === 'bn' ? 'বাতাস' : 'Wind'}</span>
                   <Wind className="w-3.5 h-3.5 text-teal-600" />
                 </div>
-                <div className="text-lg font-extrabold text-stone-900 mt-0.5">
+                <div className="text-lg font-extrabold text-[#1D2A22] mt-0.5">
                   {liveWeather ? `${liveWeather.windSpeedKmH} km/h` : '14 km/h'}
                 </div>
-                <div className="text-[10px] text-stone-400">
+                <div className="text-[10px] text-[#8E9C93]">
                   {liveWeather && liveWeather.windSpeedKmH > 35 ? 'Gusty' : 'Gentle breeze'}
                 </div>
               </div>
 
-              <div className="bg-white p-2.5 rounded-xl border border-stone-200/60 shadow-2xs">
-                <div className="text-[11px] text-stone-500 flex items-center justify-between">
+              <div className="bg-white p-2.5 rounded-3xl border border-[#E8E3D7]/60 shadow-sm shadow-[#2A523D]/4">
+                <div className="text-[11px] text-[#6B7B71] flex items-center justify-between">
                   <span>{language === 'bn' ? 'আর্দ্রতা' : 'Humidity'}</span>
                   <Droplets className="w-3.5 h-3.5 text-sky-500" />
                 </div>
-                <div className="text-lg font-extrabold text-stone-900 mt-0.5">
+                <div className="text-lg font-extrabold text-[#1D2A22] mt-0.5">
                   {liveWeather ? `${liveWeather.humidityPercent}%` : '68%'}
                 </div>
-                <div className="text-[10px] text-stone-400">Keep water bottle</div>
+                <div className="text-[10px] text-[#8E9C93]">Keep water bottle</div>
               </div>
             </div>
 
-            {/* Safety Advice Box with AI Consultation Button */}
-            <div className="p-3 bg-white/90 rounded-xl border border-emerald-100 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
-              <div className="text-xs text-stone-700 leading-relaxed">
-                <span className="font-bold text-emerald-900 mr-1">
+            {/* Safety Advice Box */}
+            <div className="p-3 bg-white/90 rounded-3xl border border-[#CBD8CE]">
+              <div className="text-xs text-[#3E5246] leading-relaxed">
+                <span className="font-bold text-[#2A523D] mr-1">
                   🛡️ {language === 'bn' ? 'ভ্রমণ নিরাপত্তা পরামর্শ:' : 'Safety Guidance:'}
                 </span>
                 <span>
@@ -511,38 +520,23 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                     : 'Check local transport timing, carry rain gear in wet months, and follow local ranger instructions.'}
                 </span>
               </div>
-
-              <button
-                onClick={() => {
-                  onClose();
-                  openAiChatWithPrompt(
-                    language === 'bn'
-                      ? `${destination.name_bn} ভ্রমণের বর্তমান আবহাওয়া ও নিরাপত্তা সংক্রান্ত জরুরি পরামর্শ দিন`
-                      : `What are the current safe travel conditions, road access, and weather tips for ${destination.name_en}?`
-                  );
-                }}
-                className="shrink-0 px-3 py-1.5 rounded-lg bg-[#173B2E] hover:bg-[#235845] text-white text-[11px] font-bold flex items-center gap-1.5 transition-colors shadow-2xs"
-              >
-                <Sparkles className="w-3 h-3 text-amber-300" />
-                <span>{language === 'bn' ? 'এআই গাইডকে জিজ্ঞাসা' : 'Ask AI Guide'}</span>
-              </button>
             </div>
           </div>
 
           {/* Highlights Checklist */}
           {destination.highlights_en && destination.highlights_en.length > 0 && (
             <div className="space-y-2.5">
-              <h2 className="text-xs font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-emerald-700" />
+              <h2 className="text-xs font-bold text-[#1D2A22] uppercase tracking-wider flex items-center gap-1.5">
+                <CheckCircle2 className="w-4 h-4 text-[#2A523D]" />
                 <span>{t.destination.highlights}</span>
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {(language === 'bn' ? destination.highlights_bn : destination.highlights_en).map((h, i) => (
                   <div 
                     key={i}
-                    className="p-2.5 rounded-xl bg-stone-50 border border-stone-200/80 text-xs font-medium text-stone-800 flex items-start gap-2"
+                    className="p-2.5 rounded-3xl bg-white border border-[#E8E3D7] text-xs font-medium text-[#26382E] flex items-start gap-2"
                   >
-                    <span className="text-emerald-700 font-bold shrink-0">✓</span>
+                    <span className="text-[#2A523D] font-bold shrink-0">✓</span>
                     <span>{h}</span>
                   </div>
                 ))}
@@ -552,10 +546,10 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
 
           {/* Full Description */}
           <div className="space-y-2">
-            <h2 className="text-xs font-bold text-stone-900 uppercase tracking-wider">
+            <h2 className="text-xs font-bold text-[#1D2A22] uppercase tracking-wider">
               {t.destination.about}
             </h2>
-            <p className="text-xs sm:text-sm text-stone-700 leading-relaxed font-normal">
+            <p className="text-xs sm:text-sm text-[#3E5246] leading-relaxed font-normal">
               {language === 'bn' ? destination.full_description_bn : destination.full_description_en}
             </p>
           </div>
@@ -563,37 +557,37 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           {/* Practical Travel Grid Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             {/* Timings & Season */}
-            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
-              <div className="flex items-center gap-2 text-stone-900 font-bold text-xs">
+            <div className="p-4 rounded-3xl bg-white border border-[#E8E3D7] space-y-2">
+              <div className="flex items-center gap-2 text-[#1D2A22] font-bold text-xs">
                 <Sun className="w-4 h-4 text-amber-600" />
                 <span>{t.destination.bestSeason}</span>
               </div>
-              <p className="text-xs text-stone-600 font-medium">
+              <p className="text-xs text-[#566D60] font-medium">
                 {language === 'bn' ? destination.best_season_bn : destination.best_season_en}
               </p>
-              <div className="pt-1 flex items-center gap-2 text-stone-900 font-bold text-xs">
+              <div className="pt-1 flex items-center gap-2 text-[#1D2A22] font-bold text-xs">
                 <Clock className="w-4 h-4 text-blue-600" />
                 <span>{t.destination.estimatedDuration}</span>
               </div>
-              <p className="text-xs text-stone-600 font-medium">
+              <p className="text-xs text-[#566D60] font-medium">
                 {language === 'bn' ? destination.estimated_duration_bn : destination.estimated_duration_en}
               </p>
             </div>
 
             {/* Entry Fees & Hours */}
-            <div className="p-4 rounded-2xl bg-stone-50 border border-stone-200 space-y-2">
-              <div className="flex items-center gap-2 text-stone-900 font-bold text-xs">
-                <Banknote className="w-4 h-4 text-emerald-700" />
+            <div className="p-4 rounded-3xl bg-white border border-[#E8E3D7] space-y-2">
+              <div className="flex items-center gap-2 text-[#1D2A22] font-bold text-xs">
+                <Banknote className="w-4 h-4 text-[#2A523D]" />
                 <span>{t.destination.entryFee}</span>
               </div>
-              <p className="text-xs text-stone-600 font-medium">
+              <p className="text-xs text-[#566D60] font-medium">
                 {language === 'bn' ? destination.entry_fee_bn : destination.entry_fee_en}
               </p>
-              <div className="pt-1 flex items-center gap-2 text-stone-900 font-bold text-xs">
-                <Info className="w-4 h-4 text-stone-700" />
+              <div className="pt-1 flex items-center gap-2 text-[#1D2A22] font-bold text-xs">
+                <Info className="w-4 h-4 text-[#3E5246]" />
                 <span>{t.destination.openingHours}</span>
               </div>
-              <p className="text-xs text-stone-600 font-medium">
+              <p className="text-xs text-[#566D60] font-medium">
                 {language === 'bn' ? destination.opening_hours_bn : destination.opening_hours_en}
               </p>
             </div>
@@ -602,14 +596,14 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           {/* Transport Routes */}
           {destination.transport_options_en && (
             <div className="space-y-2">
-              <h2 className="text-xs font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
-                <Bus className="w-4 h-4 text-emerald-800" />
+              <h2 className="text-xs font-bold text-[#1D2A22] uppercase tracking-wider flex items-center gap-1.5">
+                <Bus className="w-4 h-4 text-[#2A523D]" />
                 <span>{t.destination.howToReach}</span>
               </h2>
-              <ul className="space-y-1.5 text-xs text-stone-700">
+              <ul className="space-y-1.5 text-xs text-[#3E5246]">
                 {(language === 'bn' ? destination.transport_options_bn : destination.transport_options_en).map((opt, i) => (
-                  <li key={i} className="p-2.5 rounded-xl bg-stone-50 border border-stone-200/80 flex items-start gap-2">
-                    <span className="font-mono text-emerald-800 font-bold shrink-0">{i + 1}.</span>
+                  <li key={i} className="p-2.5 rounded-3xl bg-white border border-[#E8E3D7] flex items-start gap-2">
+                    <span className="font-mono text-[#2A523D] font-bold shrink-0">{i + 1}.</span>
                     <span>{opt}</span>
                   </li>
                 ))}
@@ -620,16 +614,16 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           {/* Direct Interactive Google Map Location Card */}
           <div className="space-y-2.5">
             <div className="flex items-center justify-between">
-              <h2 className="text-xs font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
-                <MapPin className="w-4 h-4 text-emerald-800" />
+              <h2 className="text-xs font-bold text-[#1D2A22] uppercase tracking-wider flex items-center gap-1.5">
+                <MapPin className="w-4 h-4 text-[#2A523D]" />
                 <span>{language === 'bn' ? 'গুগল ম্যাপে ভৌগোলিক অবস্থান' : 'Live Google Map Location'}</span>
               </h2>
-              <span className="font-mono text-[11px] text-stone-500 bg-stone-100 px-2 py-0.5 rounded border border-stone-200">
+              <span className="font-mono text-[11px] text-[#6B7B71] bg-white px-2 py-0.5 rounded border border-[#E8E3D7]">
                 {destination.latitude.toFixed(4)}°N, {destination.longitude.toFixed(4)}°E
               </span>
             </div>
 
-            <div className="rounded-2xl overflow-hidden border border-stone-200 bg-stone-100 shadow-2xs relative">
+            <div className="rounded-3xl overflow-hidden border border-[#E8E3D7] bg-white shadow-sm shadow-[#2A523D]/4 relative">
               <iframe
                 title={`Google Map - ${destination.name_en}`}
                 src={`https://maps.google.com/maps?q=${destination.latitude},${destination.longitude}&z=14&ie=UTF8&iwloc=&output=embed`}
@@ -639,8 +633,8 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
               />
 
               {/* Bottom directions action bar */}
-              <div className="p-3 bg-stone-50 border-t border-stone-200 flex items-center justify-between gap-3 text-xs">
-                <span className="text-[11px] text-stone-600 truncate">
+              <div className="p-3 bg-white border-t border-[#E8E3D7] flex items-center justify-between gap-3 text-xs">
+                <span className="text-[11px] text-[#566D60] truncate">
                   {destination.district_en}, {destination.division} Division
                 </span>
                 <div className="flex items-center gap-2 shrink-0">
@@ -648,7 +642,7 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                     href={`https://www.google.com/maps/dir/?api=1&destination=${destination.latitude},${destination.longitude}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-3 py-1.5 rounded-lg bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-[11px] flex items-center gap-1 shadow-2xs"
+                    className="px-3 py-1.5 rounded-lg bg-[#2A523D] hover:bg-[#234533] text-white font-bold text-[11px] flex items-center gap-1 shadow-sm shadow-[#2A523D]/4"
                   >
                     <Navigation className="w-3.5 h-3.5" />
                     <span>Get Directions</span>
@@ -657,10 +651,10 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                     href={`https://www.google.com/maps/search/?api=1&query=${destination.latitude},${destination.longitude}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-stone-100 text-stone-700 border border-stone-300 font-semibold text-[11px] flex items-center gap-1"
+                    className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-white text-[#3E5246] border border-[#E8E3D7] font-semibold text-[11px] flex items-center gap-1"
                   >
                     <span>Full Map</span>
-                    <ExternalLink className="w-3 h-3 text-stone-400" />
+                    <ExternalLink className="w-3 h-3 text-[#8E9C93]" />
                   </a>
                 </div>
               </div>
@@ -670,13 +664,13 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           {/* Travel Tips */}
           {destination.travel_tips_en && (
             <div className="space-y-2">
-              <h2 className="text-xs font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
+              <h2 className="text-xs font-bold text-[#1D2A22] uppercase tracking-wider flex items-center gap-1.5">
                 <Lightbulb className="w-4 h-4 text-amber-600" />
                 <span>{t.destination.travelTips}</span>
               </h2>
-              <div className="space-y-1.5 text-xs text-stone-700">
+              <div className="space-y-1.5 text-xs text-[#3E5246]">
                 {(language === 'bn' ? destination.travel_tips_bn : destination.travel_tips_en).map((tip, i) => (
-                  <div key={i} className="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200 text-amber-950 flex items-start gap-2">
+                  <div key={i} className="p-2.5 rounded-3xl bg-amber-500/10 border border-amber-500/20 text-amber-200 flex items-start gap-2">
                     <span className="text-amber-600 font-bold shrink-0">💡</span>
                     <span>{tip}</span>
                   </div>
@@ -688,14 +682,14 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           {/* Safety Advisories */}
           {destination.safety_notes_en && (
             <div className="space-y-2">
-              <h2 className="text-xs font-bold text-stone-900 uppercase tracking-wider flex items-center gap-1.5">
-                <AlertTriangle className="w-4 h-4 text-rose-600" />
+              <h2 className="text-xs font-bold text-[#1D2A22] uppercase tracking-wider flex items-center gap-1.5">
+                <AlertTriangle className="w-4 h-4 text-[#C86B4F]" />
                 <span>{t.destination.safety}</span>
               </h2>
-              <div className="space-y-1.5 text-xs text-rose-950">
+              <div className="space-y-1.5 text-xs text-rose-200">
                 {(language === 'bn' ? destination.safety_notes_bn : destination.safety_notes_en).map((safety, i) => (
-                  <div key={i} className="p-2.5 rounded-xl bg-rose-50/60 border border-rose-200 flex items-start gap-2">
-                    <span className="text-rose-600 font-bold shrink-0">⚠️</span>
+                  <div key={i} className="p-2.5 rounded-3xl bg-[#F7EBE7] border border-[#EDD4CC] flex items-start gap-2">
+                    <span className="text-[#C86B4F] font-bold shrink-0">⚠️</span>
                     <span>{safety}</span>
                   </div>
                 ))}
@@ -706,7 +700,7 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           {/* Nearby Destinations in the same Division */}
           {nearbyDestinations.length > 0 && (
             <div className="space-y-3 pt-2">
-              <h2 className="text-xs font-bold text-stone-900 uppercase tracking-wider">
+              <h2 className="text-xs font-bold text-[#1D2A22] uppercase tracking-wider">
                 {language === 'bn' ? 'কাছের অন্যান্য স্থান' : `Other Spots in ${destination.division}`}
               </h2>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -718,17 +712,17 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                       setSelectedPhotoIndex(0);
                       setActiveMediaTab('photos');
                     }}
-                    className="p-3 rounded-xl bg-stone-50 hover:bg-stone-100 border border-stone-200 cursor-pointer flex items-center justify-between gap-2 transition-colors"
+                    className="p-3 rounded-3xl bg-white hover:bg-white border border-[#E8E3D7] cursor-pointer flex items-center justify-between gap-2 transition-colors"
                   >
                     <div className="min-w-0">
-                      <p className="text-xs font-bold text-stone-900 truncate">
+                      <p className="text-xs font-bold text-[#1D2A22] truncate">
                         {language === 'bn' ? nearby.name_bn : nearby.name_en}
                       </p>
-                      <p className="text-[11px] text-stone-500 font-medium">
+                      <p className="text-[11px] text-[#6B7B71] font-medium">
                         {nearby.category} · ৳{nearby.budget_min_bdt.toLocaleString()} BDT
                       </p>
                     </div>
-                    <ChevronRight className="w-4 h-4 text-stone-400 shrink-0" />
+                    <ChevronRight className="w-4 h-4 text-[#8E9C93] shrink-0" />
                   </div>
                 ))}
               </div>
@@ -736,9 +730,9 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
           )}
 
           {/* Verification Source Footer */}
-          <div className="pt-4 border-t border-stone-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-stone-500 font-mono">
+          <div className="pt-4 border-t border-[#E8E3D7] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-[11px] text-[#6B7B71] font-mono">
             <div className="flex items-center gap-1.5">
-              <ShieldCheck className="w-4 h-4 text-emerald-800" />
+              <ShieldCheck className="w-4 h-4 text-[#2A523D]" />
               <span>{t.destination.officialSource}: {destination.source_name}</span>
             </div>
             <div>
@@ -767,16 +761,16 @@ export const DestinationDetailModal: React.FC<DestinationDetailModalProps> = ({
                 src={currentPhoto.url}
                 alt={currentPhoto.caption_en}
                 referrerPolicy="no-referrer"
-                className="max-h-[75vh] max-w-full object-contain rounded-xl shadow-2xl"
+                className="max-h-[75vh] max-w-full object-contain rounded-3xl shadow-2xl"
               />
             </div>
 
-            <div className="text-center text-white/90 space-y-1 max-w-2xl px-4 py-2">
+            <div className="text-center text-[#26382E] space-y-1 max-w-2xl px-4 py-2">
               <p className="text-sm font-semibold">
                 {language === 'bn' ? currentPhoto.caption_bn : currentPhoto.caption_en}
               </p>
               {currentPhoto.authorCredit && (
-                <p className="text-xs text-white/60 font-mono">
+                <p className="text-xs text-[#566D60] font-mono">
                   Credit: © {currentPhoto.authorCredit}
                 </p>
               )}

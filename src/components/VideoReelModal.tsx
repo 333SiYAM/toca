@@ -131,8 +131,8 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
         {/* Top Floating Header */}
         <div className="absolute top-4 left-4 right-4 z-30 flex items-center justify-between text-white drop-shadow">
           <div className="flex items-center gap-2">
-            <span className="px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md text-[11px] font-semibold text-emerald-300 border border-white/20 flex items-center gap-1.5 shadow-sm">
-              <Film className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="px-2.5 py-1 rounded-md bg-black/70 backdrop-blur-md text-[11px] font-semibold text-[#2A523D] border border-white/20 flex items-center gap-1.5 shadow-sm">
+              <Film className="w-3.5 h-3.5 text-[#2A523D]" />
               <span>{currentDestination.division} Division</span>
             </span>
             <span className="text-[11px] font-mono text-white/90 bg-black/60 px-2 py-0.5 rounded backdrop-blur-sm">
@@ -147,7 +147,7 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
               aria-label={isMuted ? 'Unmute' : 'Mute'}
               title={isMuted ? 'Unmute' : 'Mute'}
             >
-              {isMuted ? <VolumeX className="w-4 h-4 text-rose-300" /> : <Volume2 className="w-4 h-4 text-emerald-300" />}
+              {isMuted ? <VolumeX className="w-4 h-4 text-rose-300" /> : <Volume2 className="w-4 h-4 text-[#2A523D]" />}
             </button>
             <button
               onClick={onClose}
@@ -172,9 +172,9 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
             />
           ) : (
             <div className="text-center text-white/70 p-6 space-y-2">
-              <Play className="w-10 h-10 text-emerald-500 mx-auto" />
+              <Play className="w-10 h-10 text-[#2A523D] mx-auto" />
               <p className="text-sm font-semibold">{currentDestination.name_en}</p>
-              <p className="text-xs text-stone-400">Authentic video tour coming soon</p>
+              <p className="text-xs text-white/40">Authentic video tour coming soon</p>
             </div>
           )}
 
@@ -208,7 +208,7 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
               className="flex flex-col items-center gap-1 group"
               title="View full destination guide"
             >
-              <div className="p-3 rounded-full bg-emerald-700/90 hover:bg-emerald-600 backdrop-blur-md text-white transition-all shadow-lg border border-white/20">
+              <div className="p-3 rounded-full bg-[#2A523D] hover:bg-[#234533]/90  backdrop-blur-md text-white transition-all shadow-lg border border-white/20">
                 <Compass className="w-5 h-5" />
               </div>
               <span className="text-[10px] font-medium text-white/90 drop-shadow">Guide</span>
@@ -229,8 +229,8 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
 
               {/* Trip Selection Dropdown */}
               {showTripMenu && (
-                <div className="absolute right-12 bottom-0 w-56 p-2 bg-stone-900/95 backdrop-blur-xl border border-stone-700 rounded-2xl shadow-2xl text-left text-xs z-50 animate-fadeIn">
-                  <p className="px-2 py-1 font-bold text-stone-300 text-[11px] border-b border-stone-800">
+                <div className="absolute right-12 bottom-0 w-56 p-2 bg-stone-900/95 backdrop-blur-xl border border-stone-700 rounded-3xl shadow-2xl text-left text-xs z-50 animate-fadeIn">
+                  <p className="px-2 py-1 font-bold text-white/30 text-[11px] border-b border-stone-800">
                     Add to Itinerary:
                   </p>
                   {trips.length > 0 ? (
@@ -242,14 +242,14 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
                             addDestinationToTrip(trip.id, currentDestination.id);
                             setShowTripMenu(false);
                           }}
-                          className="w-full text-left px-2 py-1.5 rounded-lg text-white hover:bg-emerald-800 transition-colors truncate block"
+                          className="w-full text-left px-2 py-1.5 rounded-lg text-white  transition-colors truncate block"
                         >
                           {trip.title}
                         </button>
                       ))}
                     </div>
                   ) : (
-                    <p className="p-2 text-[11px] text-stone-400">
+                    <p className="p-2 text-[11px] text-white/40">
                       No trips yet. Create one in the Trips tab!
                     </p>
                   )}
@@ -294,12 +294,12 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
             <div className="min-w-0 flex-1">
               <h3 className="text-sm font-bold text-white truncate flex items-center gap-1.5">
                 <span>{language === 'bn' ? currentDestination.name_bn : currentDestination.name_en}</span>
-                <span className="px-1.5 py-0.2 rounded bg-emerald-900/80 text-emerald-300 text-[10px] font-mono shrink-0">
+                <span className="px-1.5 py-0.2 rounded bg-emerald-900/80 text-[#2A523D] text-[10px] font-mono shrink-0">
                   ৳{currentDestination.budget_min_bdt.toLocaleString()}
                 </span>
               </h3>
-              <p className="text-[11px] text-emerald-300/90 truncate flex items-center gap-1 font-medium">
-                <ShieldCheck className="w-3 h-3 text-emerald-400 shrink-0" />
+              <p className="text-[11px] text-[#2A523D]/90 truncate flex items-center gap-1 font-medium">
+                <ShieldCheck className="w-3 h-3 text-[#2A523D] shrink-0" />
                 <span>{videoData?.creator || 'Verified Bangladesh Tour Series'}</span>
               </p>
             </div>
@@ -308,7 +308,7 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
             <div className="flex items-center gap-1.5 shrink-0">
               <button
                 onClick={handlePrev}
-                className="p-2 rounded-xl bg-stone-800 hover:bg-stone-700 text-white transition-colors border border-stone-700"
+                className="p-2 rounded-3xl bg-stone-800 hover:bg-stone-700 text-white transition-colors border border-stone-700"
                 aria-label="Previous reel"
                 title="Previous reel"
               >
@@ -316,7 +316,7 @@ export const VideoReelModal: React.FC<VideoReelModalProps> = ({
               </button>
               <button
                 onClick={handleNext}
-                className="p-2 rounded-xl bg-emerald-800 hover:bg-emerald-700 text-white transition-colors border border-emerald-600"
+                className="p-2 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white transition-colors border border-emerald-600"
                 aria-label="Next reel"
                 title="Next reel"
               >

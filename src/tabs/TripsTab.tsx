@@ -251,17 +251,17 @@ export const TripsTab: React.FC = () => {
       {/* Header Bar */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div>
-          <h1 className="text-xl sm:text-2xl font-extrabold text-stone-900 tracking-tight">
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[#1D2A22] tracking-tight">
             {t.trips.title}
           </h1>
-          <p className="text-xs sm:text-sm text-stone-500 font-medium mt-0.5">
+          <p className="text-xs sm:text-sm text-[#6B7B71] font-medium mt-0.5">
             {t.trips.subtitle}
           </p>
         </div>
 
         <button
           onClick={() => setShowCreateModal(true)}
-          className="min-h-[44px] px-4 py-2.5 rounded-xl bg-[#267A5C] hover:bg-[#1d6349] text-white font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors"
+          className="min-h-[44px] px-4 py-2.5 rounded-full bg-[#2A523D] hover:bg-[#234533] text-[#F8F6F0] font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-sm transition-colors cursor-pointer"
         >
           <Plus className="w-4 h-4" />
           <span>{t.trips.createNew}</span>
@@ -275,10 +275,10 @@ export const TripsTab: React.FC = () => {
             <button
               key={trip.id}
               onClick={() => setActiveTripId(trip.id)}
-              className={`min-h-[44px] px-4 py-2 text-xs rounded-xl whitespace-nowrap transition-all border flex items-center gap-2 ${
+              className={`min-h-[44px] px-4 py-2 text-xs rounded-3xl whitespace-nowrap transition-all border flex items-center gap-2 ${
                 activeTrip?.id === trip.id
-                  ? 'bg-[#173B2E] text-white border-[#173B2E] shadow-sm font-semibold'
-                  : 'bg-white text-stone-700 hover:bg-stone-50 border-stone-200'
+                  ? 'bg-[#E5EDE7] text-[#2A523D] border-[#CBD8CE] shadow-sm font-semibold'
+                  : 'bg-white text-[#3E5246] hover:bg-[#F2EFE9] border-[#E8E3D7]'
               }`}
             >
               <span>{trip.title}</span>
@@ -294,20 +294,20 @@ export const TripsTab: React.FC = () => {
       {activeTrip ? (
         <div className="space-y-6">
           {/* Trip Summary Card */}
-          <div className="p-5 sm:p-6 bg-white rounded-2xl sm:rounded-3xl border border-stone-200 shadow-sm space-y-4">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-100 pb-3">
-              <div className="flex items-center gap-2 text-xs text-stone-500">
-                <Calendar className="w-4 h-4 text-emerald-800" />
-                <span className="font-semibold text-stone-800">
+          <div className="p-5 sm:p-6 glass-card space-y-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#E8E3D7] pb-3">
+              <div className="flex items-center gap-2 text-xs text-[#6B7B71]">
+                <Calendar className="w-4 h-4 text-[#2A523D]" />
+                <span className="font-semibold text-[#26382E]">
                   {activeTrip.startDate} – {activeTrip.endDate}
                 </span>
                 <span aria-hidden="true">·</span>
-                <Users className="w-4 h-4 text-emerald-800" />
+                <Users className="w-4 h-4 text-[#2A523D]" />
                 <span>
                   {activeTrip.groupSize} {t.trips.people}
                 </span>
                 <span aria-hidden="true">·</span>
-                <span className="capitalize text-stone-800 font-medium">
+                <span className="capitalize text-[#26382E] font-medium">
                   {activeTrip.travelStyle} style
                 </span>
               </div>
@@ -315,7 +315,7 @@ export const TripsTab: React.FC = () => {
               <div className="flex items-center gap-2">
                 <button
                   onClick={handlePrintSummary}
-                  className="min-h-[36px] px-2.5 py-1 text-xs text-stone-600 hover:text-stone-900 rounded-lg hover:bg-stone-100 flex items-center gap-1 border border-stone-200"
+                  className="min-h-[36px] px-2.5 py-1 text-xs text-[#566D60] hover:text-white rounded-lg hover:bg-white flex items-center gap-1 border border-[#E8E3D7]"
                   title="Print / Save PDF"
                 >
                   <Printer className="w-3.5 h-3.5" />
@@ -327,7 +327,7 @@ export const TripsTab: React.FC = () => {
                       deleteTrip(activeTrip.id);
                     }
                   }}
-                  className="min-h-[36px] px-2.5 py-1 text-xs text-rose-600 hover:text-rose-800 rounded-lg hover:bg-rose-50 flex items-center gap-1 border border-rose-200"
+                  className="min-h-[36px] px-2.5 py-1 text-xs text-[#C86B4F] hover:text-rose-800 rounded-lg hover:bg-[#F7EBE7] flex items-center gap-1 border border-[#EDD4CC]"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span className="hidden sm:inline">{t.trips.deleteTrip}</span>
@@ -337,25 +337,25 @@ export const TripsTab: React.FC = () => {
 
             <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div>
-                <h2 className="text-xl sm:text-2xl font-bold text-stone-900 tracking-tight">
+                <h2 className="text-xl sm:text-2xl font-bold text-[#1D2A22] tracking-tight">
                   {activeTrip.title}
                 </h2>
                 {activeTrip.notes && (
-                  <p className="text-xs text-stone-500 mt-1 max-w-xl">
+                  <p className="text-xs text-[#6B7B71] mt-1 max-w-xl">
                     {activeTrip.notes}
                   </p>
                 )}
               </div>
 
               {/* Total Budget Card */}
-              <div className="p-4 rounded-xl bg-emerald-50/80 border border-emerald-200/80 text-right shrink-0">
-                <span className="text-[11px] text-emerald-800 font-medium block">
+              <div className="p-4 rounded-3xl bg-[#E5EDE7] border border-[#CBD8CE] text-right shrink-0">
+                <span className="text-[11px] text-[#2A523D] font-medium block">
                   {t.trips.totalEstimatedBudget}
                 </span>
-                <div className="text-2xl sm:text-3xl font-extrabold text-[#173B2E] font-mono mt-0.5">
+                <div className="text-2xl sm:text-3xl font-extrabold text-[#2A523D] font-mono mt-0.5">
                   ৳{activeTrip.budget.totalBDT.toLocaleString()}
                 </div>
-                <span className="text-[10px] text-emerald-700 font-mono block">
+                <span className="text-[10px] text-[#2A523D] font-mono block">
                   ~৳{Math.round(activeTrip.budget.totalBDT / (activeTrip.groupSize || 1)).toLocaleString()} {t.trips.perPerson}
                 </span>
               </div>
@@ -363,69 +363,69 @@ export const TripsTab: React.FC = () => {
 
             {/* Interactive Budget Breakdown Bar */}
             <div className="space-y-2 pt-2">
-              <h3 className="text-xs font-bold text-stone-700 uppercase tracking-wider">
+              <h3 className="text-xs font-bold text-[#1D2A22]/70 uppercase tracking-wider">
                 {t.trips.budgetBreakdown}
               </h3>
               <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                 {/* Transport */}
-                <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                  <span className="text-stone-500 block text-[11px]">{t.trips.transport}</span>
+                <div className="p-2.5 rounded-3xl bg-white border border-[#E8E3D7]">
+                  <span className="text-[#6B7B71] block text-[11px]">{t.trips.transport}</span>
                   <div className="flex items-center gap-1 mt-1 font-mono">
-                    <span className="font-bold text-stone-900">৳</span>
+                    <span className="font-bold text-[#1D2A22]">৳</span>
                     <input
                       type="number"
                       value={activeTrip.budget.transportBDT}
                       onChange={(e) => handleBudgetChange('transportBDT', Number(e.target.value))}
-                      className="w-full bg-transparent font-bold text-stone-900 focus:outline-none focus:ring-1 focus:ring-emerald-700 rounded px-1"
+                      className="w-full bg-transparent font-bold text-[#1D2A22] focus:outline-none focus:ring-1 focus:ring-[#2A523D] rounded px-1"
                     />
                   </div>
                 </div>
 
                 {/* Lodging */}
-                <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                  <span className="text-stone-500 block text-[11px]">{t.trips.lodging}</span>
+                <div className="p-2.5 rounded-3xl bg-white border border-[#E8E3D7]">
+                  <span className="text-[#6B7B71] block text-[11px]">{t.trips.lodging}</span>
                   <div className="flex items-center gap-1 mt-1 font-mono">
-                    <span className="font-bold text-stone-900">৳</span>
+                    <span className="font-bold text-[#1D2A22]">৳</span>
                     <input
                       type="number"
                       value={activeTrip.budget.lodgingBDT}
                       onChange={(e) => handleBudgetChange('lodgingBDT', Number(e.target.value))}
-                      className="w-full bg-transparent font-bold text-stone-900 focus:outline-none focus:ring-1 focus:ring-emerald-700 rounded px-1"
+                      className="w-full bg-transparent font-bold text-[#1D2A22] focus:outline-none focus:ring-1 focus:ring-[#2A523D] rounded px-1"
                     />
                   </div>
                 </div>
 
                 {/* Food */}
-                <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                  <span className="text-stone-500 block text-[11px]">{t.trips.food}</span>
+                <div className="p-2.5 rounded-3xl bg-white border border-[#E8E3D7]">
+                  <span className="text-[#6B7B71] block text-[11px]">{t.trips.food}</span>
                   <div className="flex items-center gap-1 mt-1 font-mono">
-                    <span className="font-bold text-stone-900">৳</span>
+                    <span className="font-bold text-[#1D2A22]">৳</span>
                     <input
                       type="number"
                       value={activeTrip.budget.foodBDT}
                       onChange={(e) => handleBudgetChange('foodBDT', Number(e.target.value))}
-                      className="w-full bg-transparent font-bold text-stone-900 focus:outline-none focus:ring-1 focus:ring-emerald-700 rounded px-1"
+                      className="w-full bg-transparent font-bold text-[#1D2A22] focus:outline-none focus:ring-1 focus:ring-[#2A523D] rounded px-1"
                     />
                   </div>
                 </div>
 
                 {/* Activities */}
-                <div className="p-2.5 rounded-xl bg-stone-50 border border-stone-200">
-                  <span className="text-stone-500 block text-[11px]">{t.trips.activities}</span>
+                <div className="p-2.5 rounded-3xl bg-white border border-[#E8E3D7]">
+                  <span className="text-[#6B7B71] block text-[11px]">{t.trips.activities}</span>
                   <div className="flex items-center gap-1 mt-1 font-mono">
-                    <span className="font-bold text-stone-900">৳</span>
+                    <span className="font-bold text-[#1D2A22]">৳</span>
                     <input
                       type="number"
                       value={activeTrip.budget.activitiesBDT}
                       onChange={(e) => handleBudgetChange('activitiesBDT', Number(e.target.value))}
-                      className="w-full bg-transparent font-bold text-stone-900 focus:outline-none focus:ring-1 focus:ring-emerald-700 rounded px-1"
+                      className="w-full bg-transparent font-bold text-[#1D2A22] focus:outline-none focus:ring-1 focus:ring-[#2A523D] rounded px-1"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Disclaimer */}
-              <p className="text-[11px] text-stone-600 italic leading-relaxed pt-1">
+              <p className="text-[11px] text-[#566D60] italic leading-relaxed pt-1">
                 {t.trips.disclaimer}
               </p>
             </div>
@@ -434,12 +434,12 @@ export const TripsTab: React.FC = () => {
           {/* Day-by-Day Timeline */}
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-bold text-stone-900">
+              <h3 className="text-lg font-bold text-[#1D2A22]">
                 {t.trips.daySchedule} ({activeTrip.days.length} {t.trips.days})
               </h3>
               <button
                 onClick={handleAddDay}
-                className="min-h-[40px] px-3.5 py-1.5 rounded-xl bg-stone-100 hover:bg-stone-200 text-stone-800 text-xs font-semibold flex items-center gap-1.5 transition-colors border border-stone-200"
+                className="min-h-[40px] px-3.5 py-1.5 rounded-3xl bg-white hover:bg-white text-[#26382E] text-xs font-semibold flex items-center gap-1.5 transition-colors border border-[#E8E3D7]"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>+ Add Day</span>
@@ -450,21 +450,21 @@ export const TripsTab: React.FC = () => {
               {activeTrip.days.map((day) => (
                 <div
                   key={day.dayNumber}
-                  className="p-4 sm:p-5 bg-white rounded-2xl border border-stone-200 shadow-sm space-y-3"
+                  className="p-4 sm:p-5 glass-card shadow-sm space-y-3"
                 >
-                  <div className="flex items-center justify-between border-b border-stone-100 pb-2">
+                  <div className="flex items-center justify-between border-b border-[#E8E3D7] pb-2">
                     <div className="flex items-center gap-2">
-                      <span className="px-2.5 py-0.5 rounded-md bg-[#173B2E] text-white text-xs font-bold font-mono">
+                      <span className="px-2.5 py-0.5 rounded-md bg-[#2A523D] hover:bg-[#234533] text-white text-xs font-bold font-mono">
                         Day {day.dayNumber}
                       </span>
-                      <h4 className="text-sm sm:text-base font-bold text-stone-900">
+                      <h4 className="text-sm sm:text-base font-bold text-[#1D2A22]">
                         {language === 'bn' ? day.title_bn : day.title_en}
                       </h4>
                     </div>
 
                     <button
                       onClick={() => setShowAddStopModal(day.dayNumber)}
-                      className="min-h-[36px] px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-semibold text-xs flex items-center gap-1 transition-colors border border-emerald-200"
+                      className="min-h-[36px] px-2.5 py-1 rounded-lg bg-[#E5EDE7] hover:bg-[#E5EDE7] text-[#2A523D] font-semibold text-xs flex items-center gap-1 transition-colors border border-[#CBD8CE]"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>{t.trips.addStop}</span>
@@ -473,7 +473,7 @@ export const TripsTab: React.FC = () => {
 
                   {/* Day Stops */}
                   {day.stops.length === 0 ? (
-                    <p className="text-xs text-stone-400 italic py-2">
+                    <p className="text-xs text-[#8E9C93] italic py-2">
                       No stops added for this day yet. Click "+ Add Stop" to plan visits or transit.
                     </p>
                   ) : (
@@ -486,25 +486,25 @@ export const TripsTab: React.FC = () => {
                         return (
                           <div
                             key={stop.id}
-                            className="p-3 rounded-xl bg-stone-50 border border-stone-200/80 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                            className="p-3 rounded-3xl bg-white border border-[#E8E3D7] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
                           >
                             <div className="space-y-1 max-w-xl">
                               <div className="flex items-center gap-2">
-                                <span className="font-mono text-emerald-800 font-bold">
+                                <span className="font-mono text-[#2A523D] font-bold">
                                   {sIndex + 1}.
                                 </span>
-                                <span className="font-bold text-stone-900 text-xs sm:text-sm">
+                                <span className="font-bold text-[#1D2A22] text-xs sm:text-sm">
                                   {language === 'bn' ? stop.title_bn : stop.title_en}
                                 </span>
                                 {stop.timeSlot && (
-                                  <span className="text-stone-500 font-medium flex items-center gap-1">
+                                  <span className="text-[#6B7B71] font-medium flex items-center gap-1">
                                     <Clock className="w-3 h-3" />
                                     {stop.timeSlot}
                                   </span>
                                 )}
                               </div>
                               {stop.notes && (
-                                <p className="text-stone-600 text-xs pl-4 leading-relaxed">
+                                <p className="text-[#566D60] text-xs pl-4 leading-relaxed">
                                   {stop.notes}
                                 </p>
                               )}
@@ -512,7 +512,7 @@ export const TripsTab: React.FC = () => {
                                 <div className="pl-4 pt-0.5">
                                   <button
                                     onClick={() => setSelectedDestination(linkedDest)}
-                                    className="text-emerald-800 font-medium hover:underline inline-flex items-center gap-1 text-[11px]"
+                                    className="text-[#2A523D] font-medium hover:underline inline-flex items-center gap-1 text-[11px]"
                                   >
                                     View Destination Guide <ArrowRight className="w-3 h-3" />
                                   </button>
@@ -520,8 +520,8 @@ export const TripsTab: React.FC = () => {
                               )}
                             </div>
 
-                            <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-stone-200">
-                              <span className="font-mono font-bold text-emerald-800 bg-white px-2 py-1 rounded border border-stone-200">
+                            <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0 pt-1 sm:pt-0 border-t sm:border-t-0 border-[#E8E3D7]">
+                              <span className="font-mono font-bold text-[#2A523D] bg-white px-2 py-1 rounded border border-[#E8E3D7]">
                                 ৳{stop.estimatedCostBDT.toLocaleString()}
                               </span>
 
@@ -529,7 +529,7 @@ export const TripsTab: React.FC = () => {
                                 <button
                                   disabled={sIndex === 0}
                                   onClick={() => handleMoveStop(day.dayNumber, sIndex, 'up')}
-                                  className="p-1 rounded hover:bg-stone-200 text-stone-500 disabled:opacity-30"
+                                  className="p-1 rounded hover:bg-white text-[#6B7B71] disabled:opacity-30"
                                   title={t.trips.moveUp}
                                 >
                                   <MoveUp className="w-3.5 h-3.5" />
@@ -537,14 +537,14 @@ export const TripsTab: React.FC = () => {
                                 <button
                                   disabled={sIndex === day.stops.length - 1}
                                   onClick={() => handleMoveStop(day.dayNumber, sIndex, 'down')}
-                                  className="p-1 rounded hover:bg-stone-200 text-stone-500 disabled:opacity-30"
+                                  className="p-1 rounded hover:bg-white text-[#6B7B71] disabled:opacity-30"
                                   title={t.trips.moveDown}
                                 >
                                   <MoveDown className="w-3.5 h-3.5" />
                                 </button>
                                 <button
                                   onClick={() => handleRemoveStop(day.dayNumber, stop.id)}
-                                  className="p-1 rounded hover:bg-rose-100 text-rose-600"
+                                  className="p-1 rounded hover:bg-rose-100 text-[#C86B4F]"
                                   title={t.trips.removeStop}
                                 >
                                   <Trash2 className="w-3.5 h-3.5" />
@@ -563,15 +563,15 @@ export const TripsTab: React.FC = () => {
         </div>
       ) : (
         /* Empty State */
-        <div className="p-8 sm:p-12 text-center rounded-2xl bg-white border border-stone-200 space-y-3">
-          <Compass className="w-12 h-12 text-stone-300 mx-auto" />
-          <h3 className="text-lg font-bold text-stone-900">{t.trips.noTripsTitle}</h3>
-          <p className="text-xs sm:text-sm text-stone-500 max-w-md mx-auto">
+        <div className="p-8 sm:p-12 text-center rounded-3xl glass-panel space-y-3">
+          <Compass className="w-12 h-12 text-[#CBD8CE] mx-auto" />
+          <h3 className="text-lg font-bold text-[#1D2A22]">{t.trips.noTripsTitle}</h3>
+          <p className="text-xs sm:text-sm text-[#6B7B71] max-w-md mx-auto">
             {t.trips.noTripsDesc}
           </p>
           <button
             onClick={() => setShowCreateModal(true)}
-            className="mt-2 min-h-[44px] px-4 py-2 rounded-xl bg-emerald-800 text-white font-medium text-xs hover:bg-emerald-900 transition-colors"
+            className="mt-2 min-h-[44px] px-4 py-2 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-[#F8F6F0] font-medium text-xs hover:bg-emerald-900 transition-colors"
           >
             {t.trips.createFirstTrip}
           </button>
@@ -581,14 +581,14 @@ export const TripsTab: React.FC = () => {
       {/* Create New Trip Modal */}
       {showCreateModal && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-lg bg-white rounded-2xl sm:rounded-3xl p-6 border border-stone-200 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-              <h3 className="text-lg font-bold text-stone-900">
+          <div className="w-full max-w-lg bg-white rounded-3xl p-6 border border-[#E8E3D7] shadow-2xl space-y-4">
+            <div className="flex items-center justify-between border-b border-[#E8E3D7] pb-3">
+              <h3 className="text-lg font-bold text-[#1D2A22]">
                 {t.trips.createNew}
               </h3>
               <button
                 onClick={() => setShowCreateModal(false)}
-                className="text-stone-400 hover:text-stone-700"
+                className="text-[#8E9C93] hover:text-[#3E5246]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -596,7 +596,7 @@ export const TripsTab: React.FC = () => {
 
             <form onSubmit={handleCreateNewTrip} className="space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-stone-700 mb-1">
+                <label className="block font-bold text-[#3E5246] mb-1">
                   Trip Name / Title *
                 </label>
                 <input
@@ -605,44 +605,44 @@ export const TripsTab: React.FC = () => {
                   placeholder="e.g. Sajek Cloud Expedition & Nilgiri"
                   value={newTitle}
                   onChange={(e) => setNewTitle(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full p-3 rounded-3xl border border-[#E8E3D7] focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-stone-700 mb-1">
+                  <label className="block font-bold text-[#3E5246] mb-1">
                     Start Date
                   </label>
                   <input
                     type="date"
                     value={newStartDate}
                     onChange={(e) => setNewStartDate(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full p-2.5 rounded-3xl border border-[#E8E3D7] focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
                 <div>
-                  <label className="block font-bold text-stone-700 mb-1">
+                  <label className="block font-bold text-[#3E5246] mb-1">
                     End Date
                   </label>
                   <input
                     type="date"
                     value={newEndDate}
                     onChange={(e) => setNewEndDate(e.target.value)}
-                    className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full p-2.5 rounded-3xl border border-[#E8E3D7] focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
                 <div>
-                  <label className="block font-bold text-stone-700 mb-1">
+                  <label className="block font-bold text-[#3E5246] mb-1">
                     Group Size
                   </label>
                   <select
                     value={newGroupSize}
                     onChange={(e) => setNewGroupSize(Number(e.target.value))}
-                    className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full p-2.5 rounded-3xl border border-[#E8E3D7] focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   >
                     <option value={1}>1 Solo Explorer</option>
                     <option value={2}>2 Travelers (Duo)</option>
@@ -651,13 +651,13 @@ export const TripsTab: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block font-bold text-stone-700 mb-1">
+                  <label className="block font-bold text-[#3E5246] mb-1">
                     Travel Style
                   </label>
                   <select
                     value={newTravelStyle}
                     onChange={(e) => setNewTravelStyle(e.target.value as any)}
-                    className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full p-2.5 rounded-3xl border border-[#E8E3D7] focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   >
                     <option value="budget">Budget Backpacker</option>
                     <option value="explorer">Active Explorer</option>
@@ -667,13 +667,13 @@ export const TripsTab: React.FC = () => {
               </div>
 
               <div>
-                <label className="block font-bold text-stone-700 mb-1">
+                <label className="block font-bold text-[#3E5246] mb-1">
                   Initial Destination
                 </label>
                 <select
                   value={newSelectedDestId}
                   onChange={(e) => setNewSelectedDestId(e.target.value)}
-                  className="w-full p-2.5 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full p-2.5 rounded-3xl border border-[#E8E3D7] focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 >
                   {DESTINATIONS.map((d) => (
                     <option key={d.id} value={d.id}>
@@ -687,13 +687,13 @@ export const TripsTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowCreateModal(false)}
-                  className="min-h-[44px] px-4 py-2 rounded-xl text-stone-600 hover:bg-stone-100 font-semibold"
+                  className="min-h-[44px] px-4 py-2 rounded-3xl text-[#566D60] hover:bg-white font-semibold"
                 >
                   {t.trips.cancel}
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-800 text-white font-semibold hover:bg-emerald-900 transition-colors"
+                  className="min-h-[44px] px-5 py-2 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white font-semibold hover:bg-emerald-900 transition-colors"
                 >
                   {t.trips.createNew}
                 </button>
@@ -706,14 +706,14 @@ export const TripsTab: React.FC = () => {
       {/* Add Stop Modal */}
       {showAddStopModal !== null && (
         <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="w-full max-w-md bg-white rounded-2xl sm:rounded-3xl p-6 border border-stone-200 shadow-2xl space-y-4 text-xs">
-            <div className="flex items-center justify-between border-b border-stone-100 pb-3">
-              <h3 className="text-base font-bold text-stone-900">
+          <div className="w-full max-w-md bg-white rounded-3xl p-6 border border-[#E8E3D7] shadow-2xl space-y-4 text-xs">
+            <div className="flex items-center justify-between border-b border-[#E8E3D7] pb-3">
+              <h3 className="text-base font-bold text-[#1D2A22]">
                 Add Stop to Day {showAddStopModal}
               </h3>
               <button
                 onClick={() => setShowAddStopModal(null)}
-                className="text-stone-400 hover:text-stone-700"
+                className="text-[#8E9C93] hover:text-[#3E5246]"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -721,7 +721,7 @@ export const TripsTab: React.FC = () => {
 
             <div className="space-y-3">
               <div>
-                <label className="block font-bold text-stone-700 mb-1">
+                <label className="block font-bold text-[#3E5246] mb-1">
                   Stop Title / Activity *
                 </label>
                 <input
@@ -729,12 +729,12 @@ export const TripsTab: React.FC = () => {
                   placeholder="e.g. Sunrise viewpoint at Konglak Para"
                   value={stopTitle}
                   onChange={(e) => setStopTitle(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full p-3 rounded-3xl border border-[#E8E3D7] focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-stone-700 mb-1">
+                <label className="block font-bold text-[#3E5246] mb-1">
                   Time Slot / Window
                 </label>
                 <input
@@ -742,24 +742,24 @@ export const TripsTab: React.FC = () => {
                   placeholder="e.g. 06:00 AM – 08:30 AM"
                   value={stopTime}
                   onChange={(e) => setStopTime(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full p-3 rounded-3xl border border-[#E8E3D7] focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-stone-700 mb-1">
+                <label className="block font-bold text-[#3E5246] mb-1">
                   Estimated Activity / Toll Cost (BDT ৳)
                 </label>
                 <input
                   type="number"
                   value={stopCostBDT}
                   onChange={(e) => setStopCostBDT(Number(e.target.value))}
-                  className="w-full p-3 rounded-xl border border-stone-200 font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full p-3 rounded-3xl border border-[#E8E3D7] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-stone-700 mb-1">
+                <label className="block font-bold text-[#3E5246] mb-1">
                   Notes / Practical Reminders
                 </label>
                 <textarea
@@ -767,7 +767,7 @@ export const TripsTab: React.FC = () => {
                   placeholder="e.g. Wear non-slip shoes, bring flashlight, carry water"
                   value={stopNotes}
                   onChange={(e) => setStopNotes(e.target.value)}
-                  className="w-full p-3 rounded-xl border border-stone-200 focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  className="w-full p-3 rounded-3xl border border-[#E8E3D7] focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
@@ -775,14 +775,14 @@ export const TripsTab: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => setShowAddStopModal(null)}
-                  className="min-h-[44px] px-4 py-2 rounded-xl text-stone-600 hover:bg-stone-100 font-semibold"
+                  className="min-h-[44px] px-4 py-2 rounded-3xl text-[#566D60] hover:bg-white font-semibold"
                 >
                   {t.trips.cancel}
                 </button>
                 <button
                   type="button"
                   onClick={() => handleAddStop(showAddStopModal)}
-                  className="min-h-[44px] px-5 py-2 rounded-xl bg-emerald-800 text-white font-semibold hover:bg-emerald-900 transition-colors"
+                  className="min-h-[44px] px-5 py-2 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white font-semibold hover:bg-emerald-900 transition-colors"
                 >
                   Save Stop
                 </button>

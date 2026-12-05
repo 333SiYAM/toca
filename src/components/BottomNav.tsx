@@ -31,10 +31,10 @@ export const BottomNav: React.FC<BottomNavProps> = ({ isContainedInFrame = false
         isContainedInFrame
           ? 'sticky bottom-0 left-0 right-0 z-40'
           : 'fixed bottom-0 left-0 right-0 z-40 md:hidden'
-      } bg-white/95 backdrop-blur-md border-t border-stone-200 select-none shadow-lg`}
+      } bg-[#F8F6F0]/95 backdrop-blur-xl border-t border-[#E8E3D7] select-none shadow-lg shadow-[#1D2A22]/5 px-2`}
       aria-label="Bottom Navigation"
     >
-      <div className="grid grid-cols-5 items-center h-16 max-w-lg mx-auto px-2">
+      <div className="grid grid-cols-5 items-center h-16 max-w-lg mx-auto">
         {tabs.map((tab) => {
           const Icon = tab.icon;
           const isActive = activeTab === tab.id;
@@ -43,31 +43,39 @@ export const BottomNav: React.FC<BottomNavProps> = ({ isContainedInFrame = false
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id)}
-              className={`flex flex-col items-center justify-center min-h-[44px] py-1 transition-colors relative ${
-                isActive ? 'text-[#173B2E]' : 'text-stone-400 hover:text-stone-700'
+              className={`flex flex-col items-center justify-center min-h-[48px] py-1 transition-all relative cursor-pointer active:scale-95 ${
+                isActive ? 'text-[#2A523D]' : 'text-[#6B7B71] hover:text-[#1D2A22]'
               }`}
             >
               <div className="relative">
-                <Icon
-                  className={`w-5 h-5 transition-transform ${
-                    isActive ? 'scale-110 stroke-[2.4]' : 'stroke-[1.8]'
+                <div
+                  className={`p-1.5 rounded-2xl transition-all ${
+                    isActive
+                      ? 'bg-[#E5EDE7] text-[#2A523D]'
+                      : 'bg-transparent text-[#6B7B71]'
                   }`}
-                />
+                >
+                  <Icon
+                    className={`w-5 h-5 transition-transform ${
+                      isActive ? 'scale-105 stroke-[2.2]' : 'stroke-[1.8]'
+                    }`}
+                  />
+                </div>
                 {tab.badgeCount !== undefined && tab.badgeCount > 0 && (
-                  <span className="absolute -top-1 -right-2 px-1 min-w-[14px] h-[14px] text-[9px] font-mono font-bold bg-[#267A5C] text-white rounded-full flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 px-1.5 min-w-[15px] h-[15px] text-[9px] font-mono font-bold bg-[#C86B4F] text-white rounded-full flex items-center justify-center shadow-xs">
                     {tab.badgeCount}
                   </span>
                 )}
               </div>
               <span
-                className={`text-[10px] tracking-tight mt-1 truncate max-w-[64px] ${
-                  isActive ? 'font-bold text-[#173B2E]' : 'font-medium'
+                className={`text-[10px] tracking-tight mt-0.5 truncate max-w-[64px] transition-colors ${
+                  isActive ? 'font-bold text-[#2A523D]' : 'font-medium text-[#6B7B71]'
                 }`}
               >
                 {tab.label}
               </span>
               {isActive && (
-                <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#267A5C]" />
+                <span className="absolute bottom-1 w-1 h-1 rounded-full bg-[#2A523D]" />
               )}
             </button>
           );

@@ -17,71 +17,22 @@ export interface UserAccount {
   createdAt: string;
 }
 
-const STORAGE_USERS_KEY = 'toca_registered_users_db_v2';
-const STORAGE_CURRENT_USER_KEY = 'toca_current_user_profile_v2';
-const STORAGE_PENDING_OTP_KEY = 'toca_pending_otp_v2';
+const STORAGE_USERS_KEY = 'toca_registered_users_db_v3';
+const STORAGE_CURRENT_USER_KEY = 'toca_current_user_profile_v3';
+const STORAGE_PENDING_OTP_KEY = 'toca_pending_otp_v3';
 
-const INITIAL_USERS: UserAccount[] = [
-  {
-    id: 'user-siyam-2026',
-    name: 'Siyam Ahmed',
-    email: 'siyam.gamerx2003@gmail.com',
-    phone: '+880 1712-345678',
-    password: 'password123',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-    travelerType: 'Domestic Explorer',
-    homeDivision: 'Dhaka',
-    bio: 'Passionate backpacker exploring the hidden corners, tea estates, and mangrove trails of Bangladesh.',
-    passportOrNidVerified: true,
-    emergencyContactName: 'Fahim Ahmed (Brother)',
-    emergencyContactPhone: '+880 1819-987654',
-    visitedDivisions: ['Dhaka', 'Sylhet', 'Chattogram', 'Khulna'],
-    createdAt: '2026-01-15',
-  },
-  {
-    id: 'user-anika-2026',
-    name: 'Dr. Anika Rahman',
-    email: 'anika.archaeology@heritage.bd',
-    phone: '+880 1819-223344',
-    password: 'password123',
-    avatar: 'https://images.unsplash.com/photo-1517841905240-472988babdf9?auto=format&fit=crop&w=300&q=80',
-    travelerType: 'Domestic Explorer',
-    homeDivision: 'Rajshahi',
-    bio: 'Heritage scholar documenting Buddhist viharas, terracotta temples, and sultanate mosques.',
-    passportOrNidVerified: true,
-    emergencyContactName: 'Kamal Rahman',
-    emergencyContactPhone: '+880 1711-001122',
-    visitedDivisions: ['Rajshahi', 'Dhaka', 'Rangpur', 'Khulna'],
-    createdAt: '2026-02-10',
-  },
-  {
-    id: 'user-tanvir-2026',
-    name: 'Tanvir Islam',
-    email: 'tanvir.wildlife@nature.bd',
-    phone: '+880 1912-556677',
-    password: 'password123',
-    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
-    travelerType: 'Solo Adventurer',
-    homeDivision: 'Sylhet',
-    bio: 'Wildlife scout tracking birds in Lawachara and tigers in the Sundarbans.',
-    passportOrNidVerified: true,
-    emergencyContactName: 'Sadia Islam',
-    emergencyContactPhone: '+880 1912-998877',
-    visitedDivisions: ['Sylhet', 'Khulna', 'Chattogram'],
-    createdAt: '2026-03-01',
-  },
-];
+const INITIAL_USERS: UserAccount[] = [];
 
 export const GUEST_USER_PROFILE: UserProfile = {
   id: 'guest-traveler',
-  name: 'Guest Traveler',
-  email: 'guest@toca.bd',
+  name: 'Traveler',
+  email: '',
   phone: '',
   avatar: 'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=300&q=80',
   isLoggedIn: false,
   travelerType: 'Domestic Explorer',
   homeDivision: 'Dhaka',
-  bio: 'Exploring Bangladesh in Guest Mode. Sign in to sync itineraries and cloud passport.',
+  bio: 'Exploring Bangladesh heritage, tea trails, and rivers.',
   passportOrNidVerified: false,
   visitedDivisions: [],
   createdAt: new Date().toISOString().split('T')[0],
@@ -147,10 +98,8 @@ export const authService = {
     } catch {
       // fallback
     }
-    // Default to Siyam Ahmed logged in for initial state
-    const defaultUser = toUserProfile(INITIAL_USERS[0], true);
-    localStorage.setItem(STORAGE_CURRENT_USER_KEY, JSON.stringify(defaultUser));
-    return defaultUser;
+    // Default to clean Guest Mode - no predefined names forced on user
+    return GUEST_USER_PROFILE;
   },
 
   setCurrentUser(profile: UserProfile | null) {

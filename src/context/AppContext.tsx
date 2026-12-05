@@ -18,9 +18,6 @@ interface AppContextType {
   updateTrip: (trip: Trip) => void;
   deleteTrip: (id: string) => void;
   addDestinationToTrip: (tripId: string, destinationId: string) => void;
-  viewMode: 'device' | 'responsive';
-  setViewMode: (mode: 'device' | 'responsive') => void;
-  toggleViewMode: () => void;
   showOnboarding: boolean;
   dismissOnboarding: () => void;
   reopenOnboarding: () => void;
@@ -43,147 +40,12 @@ interface AppContextType {
   // Short Video Reel
   activeVideoReelDest: Destination | null;
   setActiveVideoReelDest: (dest: Destination | null) => void;
-  // Real-time AI Travel Chatbot
-  isAiChatOpen: boolean;
-  setIsAiChatOpen: (open: boolean) => void;
-  chatInitialPrompt: string | null;
-  openAiChatWithPrompt: (prompt: string) => void;
   // Safe Travel & Weather Modal
   isWeatherModalOpen: boolean;
   setIsWeatherModalOpen: (open: boolean) => void;
 }
 
-const DEFAULT_USER_PROFILE: UserProfile = {
-  id: 'user-siyam-2026',
-  name: 'Siyam Ahmed',
-  email: 'siyam.gamerx2003@gmail.com',
-  phone: '+880 1712-345678',
-  avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-  isLoggedIn: true,
-  travelerType: 'Domestic Explorer',
-  homeDivision: 'Dhaka',
-  bio: 'Passionate backpacker exploring the hidden corners, tea estates, and mangrove trails of Bangladesh.',
-  passportOrNidVerified: true,
-  emergencyContactName: 'Fahim Ahmed (Brother)',
-  emergencyContactPhone: '+880 1819-987654',
-  visitedDivisions: ['Dhaka', 'Sylhet', 'Chattogram', 'Khulna'],
-  createdAt: '2026-01-15',
-};
 
-const INITIAL_SAMPLE_TRIP: Trip = {
-  id: 'trip-sylhet-escape',
-  title: 'Sylhet Rainforest & Tea Gardens Expedition',
-  destinationIds: ['sreemangal-tea-gardens', 'tanguar-haor'],
-  startDate: '2026-11-12',
-  endDate: '2026-11-15',
-  groupSize: 2,
-  travelStyle: 'explorer',
-  days: [
-    {
-      dayNumber: 1,
-      title_en: 'Arrival in Sreemangal & Finlay Tea Estates',
-      title_bn: 'শ্রীমঙ্গলে আগমন ও ফিনলে চা বাগান ভ্রমণ',
-      stops: [
-        {
-          id: 'stop-1',
-          destinationId: 'sreemangal-tea-gardens',
-          title_en: 'Upaban Express Train from Dhaka Kamalapur to Sreemangal',
-          title_bn: 'ঢাকা কমলাপুর থেকে উপবন এক্সপ্রেস ট্রেনে শ্রীমঙ্গল পৌঁছানো',
-          timeSlot: '06:40 AM – 11:30 AM',
-          notes: 'Scenic morning route passing through Bhairab bridge and green wetlands',
-          estimatedCostBDT: 900,
-        },
-        {
-          id: 'stop-2',
-          destinationId: 'sreemangal-tea-gardens',
-          title_en: 'Check-in at Eco Cottage & Cycling through Finlay Tea Estate',
-          title_bn: 'ইকো কটেজে চেক-ইন ও ফিনলে চা বাগানে সাইকেল ভ্রমণ',
-          timeSlot: '02:00 PM – 05:00 PM',
-          notes: 'Rent bicycles from cottage gate to explore terraced tea hills',
-          estimatedCostBDT: 400,
-        },
-        {
-          id: 'stop-3',
-          destinationId: 'sreemangal-tea-gardens',
-          title_en: 'Evening Tasting at Nilkantha 7-Layer Tea Cabin',
-          title_bn: 'নীলকণ্ঠ কেবিনে বিখ্যাত সাতরঙা চা আস্বাদন',
-          timeSlot: '05:30 PM – 06:30 PM',
-          notes: 'Experience Ramesh Ram Gope’s original multilayer tea',
-          estimatedCostBDT: 180,
-        },
-      ],
-    },
-    {
-      dayNumber: 2,
-      title_en: 'Lawachara Rainforest Gibbon Trek & Baikka Beel Birds',
-      title_bn: 'লাউয়াছড়া উল্লুক পর্যবেক্ষণ ও বাইক্কা বিল পরিযায়ী পাখি',
-      stops: [
-        {
-          id: 'stop-4',
-          destinationId: 'sreemangal-tea-gardens',
-          title_en: 'Early Morning Gibbon Trek with Certified Forest Eco-Guide',
-          title_bn: 'বনবিভাগের ইকো-গাইডসহ ভোরবেলায় লাউয়াছড়া রেইনফরেস্ট ট্রেইল',
-          timeSlot: '06:30 AM – 09:30 AM',
-          notes: 'High chance of spotting Western Hoolock Gibbons calling from tall canopy trees',
-          estimatedCostBDT: 700,
-        },
-        {
-          id: 'stop-5',
-          destinationId: 'sreemangal-tea-gardens',
-          title_en: 'Manipuri Handloom Village Visit (Ramnagar)',
-          title_bn: 'রামসুন্দরপুর মণিপুরী তাঁতপল্লী পরিদর্শন',
-          timeSlot: '11:00 AM – 01:00 PM',
-          notes: 'Watch indigenous women weave traditional cotton and silk shawls',
-          estimatedCostBDT: 1500,
-        },
-        {
-          id: 'stop-6',
-          destinationId: 'sreemangal-tea-gardens',
-          title_en: 'Baikka Beel Wetland Bird Sanctuary Observation Tower',
-          title_bn: 'বাইক্কা বিল ওয়াচটাওয়ার থেকে পাখি পর্যবেক্ষণ',
-          timeSlot: '03:30 PM – 05:30 PM',
-          notes: 'Sunset over lotus beds with migratory whistling ducks and kingfishers',
-          estimatedCostBDT: 300,
-        },
-      ],
-    },
-    {
-      dayNumber: 3,
-      title_en: 'Sunamganj & Tanguar Haor Lake Experience',
-      title_bn: 'সুনামগঞ্জ যাত্রা ও টাঙ্গুয়ার হাওরে কাঠের বজরার অভিজ্ঞতা',
-      stops: [
-        {
-          id: 'stop-7',
-          destinationId: 'tanguar-haor',
-          title_en: 'Drive via Sylhet Bypass to Tahirpur Ghat',
-          title_bn: 'সিলেট বাইপাস হয়ে তাহিরপুর ঘাটে পৌঁছানো',
-          timeSlot: '07:00 AM – 10:30 AM',
-          notes: 'Transit to Sunamganj wetlands along the Meghalaya hill ridge',
-          estimatedCostBDT: 2200,
-        },
-        {
-          id: 'stop-8',
-          destinationId: 'tanguar-haor',
-          title_en: 'Day-cruise on Traditional Wooden Houseboat along Jadukata River',
-          title_bn: 'যাদুকাটা নদী ও বারেকের টিলা সংলগ্ন এলাকায় বজরা ভ্রমণ',
-          timeSlot: '11:00 AM – 04:30 PM',
-          notes: 'Swimming in crystal river water and fresh freshwater fish lunch on board',
-          estimatedCostBDT: 4500,
-        },
-      ],
-    },
-  ],
-  budget: {
-    transportBDT: 4800,
-    lodgingBDT: 5600,
-    foodBDT: 3400,
-    activitiesBDT: 2800,
-    totalBDT: 16600,
-  },
-  notes: 'Pack comfortable trekking shoes, mosquito repellent, binoculars for birdwatching, and powerbanks.',
-  isOfflineDownloaded: true,
-  createdAt: '2026-10-10',
-};
 
 const AppContext = createContext<AppContextType | undefined>(undefined);
 
@@ -191,23 +53,23 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [activeTab, setActiveTab] = useState<AppTab>('explore');
   const [selectedDestination, setSelectedDestination] = useState<Destination | null>(null);
   
-  // Persisted Saved Destinations
+  // Persisted Saved Destinations (Clean user-defined bookmark list, starts empty)
   const [savedDestinationIds, setSavedDestinationIds] = useState<string[]>(() => {
     try {
-      const stored = localStorage.getItem('toca_saved_destinations');
-      return stored ? JSON.parse(stored) : ['sreemangal-tea-gardens', 'sundarbans-mangrove', 'sajek-valley'];
+      const stored = localStorage.getItem('toca_saved_destinations_v4');
+      return stored ? JSON.parse(stored) : [];
     } catch {
-      return ['sreemangal-tea-gardens', 'sundarbans-mangrove'];
+      return [];
     }
   });
 
-  // Persisted Trips
+  // Persisted Trips (Clean user-defined itineraries, starts empty until user creates one)
   const [trips, setTrips] = useState<Trip[]>(() => {
     try {
-      const stored = localStorage.getItem('toca_trips');
-      return stored ? JSON.parse(stored) : [INITIAL_SAMPLE_TRIP];
+      const stored = localStorage.getItem('toca_trips_v4');
+      return stored ? JSON.parse(stored) : [];
     } catch {
-      return [INITIAL_SAMPLE_TRIP];
+      return [];
     }
   });
 
@@ -221,23 +83,8 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [isLoginModalOpen, setIsLoginModalOpen] = useState(false);
   const [activeVideoReelDest, setActiveVideoReelDest] = useState<Destination | null>(null);
 
-  // Real-time AI Travel Chatbot
-  const [isAiChatOpen, setIsAiChatOpen] = useState(false);
-  const [chatInitialPrompt, setChatInitialPrompt] = useState<string | null>(null);
-
-  const openAiChatWithPrompt = (prompt: string) => {
-    setChatInitialPrompt(prompt);
-    setIsAiChatOpen(true);
-  };
-
   // Safe Travel & Weather Modal
   const [isWeatherModalOpen, setIsWeatherModalOpen] = useState(false);
-
-  // View Mode: 'device' (Android phone frame) vs 'responsive' (full wide view)
-  const [viewMode, setViewMode] = useState<'device' | 'responsive'>(() => {
-    const stored = localStorage.getItem('toca_view_mode');
-    return (stored === 'device' || stored === 'responsive') ? stored : 'responsive';
-  });
 
   // Onboarding
   const [showOnboarding, setShowOnboarding] = useState<boolean>(() => {
@@ -253,20 +100,18 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
   const [toast, setToast] = useState<string | null>(null);
 
   useEffect(() => {
-    localStorage.setItem('toca_saved_destinations', JSON.stringify(savedDestinationIds));
+    localStorage.setItem('toca_saved_destinations_v4', JSON.stringify(savedDestinationIds));
   }, [savedDestinationIds]);
 
   useEffect(() => {
-    localStorage.setItem('toca_trips', JSON.stringify(trips));
+    localStorage.setItem('toca_trips_v4', JSON.stringify(trips));
   }, [trips]);
 
   useEffect(() => {
     authService.setCurrentUser(userProfile);
   }, [userProfile]);
 
-  useEffect(() => {
-    localStorage.setItem('toca_view_mode', viewMode);
-  }, [viewMode]);
+
 
   const showToast = (msg: string) => {
     setToast(msg);
@@ -422,10 +267,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
     showToast(`Added ${dest.name_en} to ${targetTrip.title}`);
   };
 
-  const toggleViewMode = () => {
-    setViewMode((prev) => (prev === 'device' ? 'responsive' : 'device'));
-  };
-
   const dismissOnboarding = () => {
     setShowOnboarding(false);
     localStorage.setItem('toca_onboarding_done', 'true');
@@ -452,9 +293,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         updateTrip,
         deleteTrip,
         addDestinationToTrip,
-        viewMode,
-        setViewMode,
-        toggleViewMode,
         showOnboarding,
         dismissOnboarding,
         reopenOnboarding,
@@ -475,10 +313,6 @@ export const AppProvider: React.FC<{ children: React.ReactNode }> = ({ children 
         setIsLoginModalOpen,
         activeVideoReelDest,
         setActiveVideoReelDest,
-        isAiChatOpen,
-        setIsAiChatOpen,
-        chatInitialPrompt,
-        openAiChatWithPrompt,
         isWeatherModalOpen,
         setIsWeatherModalOpen,
       }}

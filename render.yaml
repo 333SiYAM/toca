@@ -1,0 +1,19 @@
+# TOCA Travel Bangladesh – Backend (Render.com Free Deployment)
+# This file configures automatic deployment to Render.com free tier
+
+services:
+  - type: web
+    name: toca-travel-api
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node --experimental-strip-types server.ts
+    envVars:
+      - key: GEMINI_API_KEY
+        sync: false   # Set this manually in Render dashboard
+      - key: PORT
+        value: 3000
+      - key: NODE_ENV
+        value: production
+    autoDeploy: true
+    healthCheckPath: /health

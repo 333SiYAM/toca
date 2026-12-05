@@ -1,4 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
+import { Geolocation } from '@capacitor/geolocation';
 import { useLanguage } from '../context/LanguageContext';
 import { useApp } from '../context/AppContext';
 import { DESTINATIONS, DIVISIONS } from '../data/destinations';
@@ -39,19 +40,56 @@ export const MapTab: React.FC = () => {
   const [liveWeather, setLiveWeather] = useState<LiveWeatherData | null>(null);
   const [weatherLoading, setWeatherLoading] = useState<boolean>(false);
   const [zoomLevel, setZoomLevel] = useState<number>(13);
+  const [userCoords, setUserCoords] = useState<{ lat: number; lng: number; isLive: boolean }>({
+    lat: 23.8103,
+    lng: 90.4125,
+    isLive: false,
+  });
 
-  // User reference coordinate (Dhaka Zero Point / GPO)
-  const userLat = 23.8103;
-  const userLng = 90.4125;
+  const handleGetLiveLocation = async () => {
+    try {
+      showToast(language === 'bn' ? 'জিপিএস লোকেশন সনাক্ত করা হচ্ছে...' : 'Detecting GPS location...');
+      const position = await Geolocation.getCurrentPosition({
+        enableHighAccuracy: true,
+        timeout: 10000,
+      });
+      setUserCoords({
+        lat: position.coords.latitude,
+        lng: position.coords.longitude,
+        isLive: true,
+      });
+      setUserLocationSimulated(true);
+      showToast(language === 'bn' ? 'আপনার বর্তমান লোকেশন সফলভাবে সংযুক্ত হয়েছে ✓' : 'Live GPS location connected ✓');
+    } catch {
+      // Fallback to browser HTML5 geolocation if Capacitor plugin is resting
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            setUserCoords({
+              lat: pos.coords.latitude,
+              lng: pos.coords.longitude,
+              isLive: true,
+            });
+            setUserLocationSimulated(true);
+            showToast(language === 'bn' ? 'আপনার বর্তমান লোকেশন সংযুক্ত হয়েছে ✓' : 'Live location connected ✓');
+          },
+          () => {
+            setUserCoords({ lat: 23.8103, lng: 90.4125, isLive: false });
+            showToast(language === 'bn' ? 'ঢাকা কেন্দ্রবিন্দু ব্যবহার করা হচ্ছে' : 'Using Dhaka Zero Point reference');
+          }
+        );
+      }
+    }
+  };
 
   const calculateDistanceKm = (lat: number, lng: number) => {
     // Haversine formula
     const R = 6371;
-    const dLat = ((lat - userLat) * Math.PI) / 180;
-    const dLng = ((lng - userLng) * Math.PI) / 180;
+    const dLat = ((lat - userCoords.lat) * Math.PI) / 180;
+    const dLng = ((lng - userCoords.lng) * Math.PI) / 180;
     const a =
       Math.sin(dLat / 2) * Math.sin(dLat / 2) +
-      Math.cos((userLat * Math.PI) / 180) *
+      Math.cos((userCoords.lat * Math.PI) / 180) *
         Math.cos((lat * Math.PI) / 180) *
         Math.sin(dLng / 2) *
         Math.sin(dLng / 2);
@@ -133,7 +171,7 @@ export const MapTab: React.FC = () => {
 
   // Google Maps Directions link
   const getGoogleMapsDirectionsUrl = (dest: Destination) => {
-    return `https://www.google.com/maps/dir/?api=1&origin=${userLat},${userLng}&destination=${dest.latitude},${dest.longitude}&travelmode=driving`;
+    return `https://www.google.com/maps/dir/?api=1&origin=${userCoords.lat},${userCoords.lng}&destination=${dest.latitude},${dest.longitude}&travelmode=driving`;
   };
 
   const isSaved = isDestinationSaved(selectedDestination.id);
@@ -144,14 +182,14 @@ export const MapTab: React.FC = () => {
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <span className="p-1.5 rounded-lg bg-emerald-100 text-[#173B2E]">
-              <Compass className="w-5 h-5 text-[#267A5C]" />
+            <span className="p-1.5 rounded-lg bg-[#E5EDE7] text-[#2A523D]">
+              <Compass className="w-5 h-5 text-[#2A523D]" />
             </span>
-            <h1 className="text-xl sm:text-2xl font-black text-stone-900 tracking-tight">
+            <h1 className="text-xl sm:text-2xl font-black text-[#1D2A22] tracking-tight">
               {language === 'bn' ? 'বাংলাদেশ ইন্টারেক্টিভ গুগল ম্যাপ' : 'Interactive Google Map & Exploration'}
             </h1>
           </div>
-          <p className="text-xs sm:text-sm text-stone-500 font-medium mt-1">
+          <p className="text-xs sm:text-sm text-[#6B7B71] font-medium mt-1">
             {language === 'bn'
               ? 'সরাসরি গুগল ম্যাপের মাধ্যমে পর্যটন কেন্দ্রসমূহ দেখুন, দূরত্ব পরিমাপ করুন ও রুট নির্ধারণ করুন।'
               : 'Direct Google Maps integration for exploring Bangladesh heritage sites, coordinates, and driving routes.'}
@@ -160,61 +198,62 @@ export const MapTab: React.FC = () => {
 
         {/* View Mode Switcher */}
         <div className="flex flex-wrap items-center gap-2">
-          {/* Location status toggle */}
+          {/* Live GPS / Location toggle */}
           <button
-            onClick={() => {
-              setUserLocationSimulated(!userLocationSimulated);
-              showToast(userLocationSimulated ? 'Location reference hidden' : 'Location reference set to Dhaka (GPO) ✓');
-            }}
-            className={`min-h-[40px] px-3.5 py-1.5 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all border cursor-pointer ${
-              userLocationSimulated
-                ? 'bg-[#173B2E] text-white border-[#173B2E] shadow-2xs'
-                : 'bg-white text-stone-700 hover:bg-stone-50 border-stone-200'
+            onClick={handleGetLiveLocation}
+            className={`min-h-[40px] px-3.5 py-1.5 rounded-3xl text-xs font-bold flex items-center gap-1.5 transition-all border cursor-pointer ${
+              userCoords.isLive
+                ? 'bg-[#E5EDE7] text-[#2A523D] border-[#CBD8CE] shadow-sm shadow-[#2A523D]/4'
+                : 'bg-white text-[#3E5246] hover:bg-[#F2EFE9] border-[#E8E3D7]'
             }`}
-            title="Calculate distance from Dhaka"
+            title="Use current GPS location"
           >
-            <LocateFixed className="w-4 h-4 text-emerald-400" />
-            <span>{language === 'bn' ? 'ঢাকা কেন্দ্রবিন্দু' : 'Dhaka Origin'}</span>
+            <LocateFixed className="w-4 h-4 text-[#2A523D]" />
+            <span>
+              {userCoords.isLive 
+                ? (language === 'bn' ? 'আমার লোকেশন ✓' : 'My Location ✓')
+                : (language === 'bn' ? 'জিপিএস অবস্থান' : 'Get Location')}
+            </span>
           </button>
 
           {/* Map style segment buttons */}
-          <div className="flex items-center p-1 bg-stone-200/80 rounded-xl border border-stone-300/60 shadow-2xs">
+          <div className="flex items-center p-1 bg-[#EFECE4] rounded-full border border-[#E8E3D7] shadow-xs">
             <button
               onClick={() => setMapType('roadmap')}
-              className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[34px] px-3.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 mapType === 'roadmap'
-                  ? 'bg-white text-[#173B2E] shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[#2A523D] text-[#F8F6F0] shadow-xs'
+                  : 'text-[#6B7B71] hover:text-[#1D2A22]'
               }`}
             >
               Google Map
             </button>
             <button
               onClick={() => setMapType('satellite')}
-              className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[34px] px-3.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 mapType === 'satellite'
-                  ? 'bg-white text-[#173B2E] shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[#2A523D] text-[#F8F6F0] shadow-xs'
+                  : 'text-[#6B7B71] hover:text-[#1D2A22]'
               }`}
             >
               Satellite
             </button>
             <button
               onClick={() => setMapType('grid')}
-              className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[34px] px-3.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 mapType === 'grid'
-                  ? 'bg-white text-[#173B2E] shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[#2A523D] text-[#F8F6F0] shadow-xs'
+                  : 'text-[#6B7B71] hover:text-[#1D2A22]'
               }`}
             >
               Grid
             </button>
             <button
               onClick={() => setMapType('list')}
-              className={`min-h-[34px] px-3 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+              className={`min-h-[34px] px-3.5 py-1 rounded-full text-xs font-bold transition-all cursor-pointer ${
                 mapType === 'list'
-                  ? 'bg-white text-[#173B2E] shadow-xs'
-                  : 'text-stone-600 hover:text-stone-900'
+                  ? 'bg-[#2A523D] text-[#F8F6F0] shadow-xs'
+                  : 'text-[#6B7B71] hover:text-[#1D2A22]'
               }`}
             >
               <List className="w-3.5 h-3.5 inline mr-1" />
@@ -228,18 +267,18 @@ export const MapTab: React.FC = () => {
       <div className="flex flex-col sm:flex-row items-center gap-3">
         {/* Instant Search Bar */}
         <div className="relative w-full sm:w-80">
-          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-stone-400" />
+          <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-[#8E9C93]" />
           <input
             type="text"
             value={searchQuery}
             onChange={(e) => setSearchQuery(e.target.value)}
             placeholder={language === 'bn' ? 'স্থান বা জেলা খুঁজুন (উদাঃ কক্সবাজার, সাজেক)...' : 'Search map (e.g. Cox\'s Bazar, Sajek)...'}
-            className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-200 bg-white text-xs font-medium text-stone-800 placeholder:text-stone-400 focus:outline-none focus:ring-2 focus:ring-emerald-700 shadow-2xs"
+            className="w-full pl-10 pr-4 py-2.5 rounded-3xl border border-[#E8E3D7] bg-white text-xs font-medium text-[#26382E] placeholder:text-[#8E9C93] focus:outline-none focus:ring-2 focus:ring-emerald-700 shadow-sm shadow-[#2A523D]/4"
           />
           {searchQuery && (
             <button
               onClick={() => setSearchQuery('')}
-              className="absolute right-3 top-1/2 -translate-y-1/2 text-stone-400 hover:text-stone-600 text-xs font-bold"
+              className="absolute right-3 top-1/2 -translate-y-1/2 text-[#8E9C93] hover:text-[#566D60] text-xs font-bold"
             >
               ×
             </button>
@@ -255,15 +294,15 @@ export const MapTab: React.FC = () => {
               <button
                 key={div}
                 onClick={() => setActiveDivision(div)}
-                className={`min-h-[38px] px-3 py-1.5 rounded-xl font-bold whitespace-nowrap transition-all border cursor-pointer flex items-center gap-1.5 ${
+                className={`min-h-[38px] px-3 py-1.5 rounded-3xl font-bold whitespace-nowrap transition-all border cursor-pointer flex items-center gap-1.5 ${
                   isSelected
-                    ? 'bg-[#173B2E] text-white border-[#173B2E] shadow-2xs'
-                    : 'bg-white text-stone-600 hover:bg-stone-50 border-stone-200'
+                    ? 'bg-[#E5EDE7] text-[#2A523D] border-[#CBD8CE] shadow-sm shadow-[#2A523D]/4'
+                    : 'bg-white text-[#566D60] hover:bg-white border-[#E8E3D7]'
                 }`}
               >
                 <span>{div === 'All' ? (language === 'bn' ? 'সকল বিভাগ' : 'All Divisions') : div}</span>
                 <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-                  isSelected ? 'bg-emerald-700 text-white' : 'bg-stone-100 text-stone-500'
+                  isSelected ? 'bg-[#2A523D] hover:bg-[#234533] text-white' : 'bg-white text-[#6B7B71]'
                 }`}>
                   {count}
                 </span>
@@ -278,33 +317,33 @@ export const MapTab: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* MAP CANVAS (7 cols) */}
           <div className="lg:col-span-7 space-y-3">
-            <div className="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-stone-900 border border-stone-300 shadow-sm">
+            <div className="relative rounded-3xl overflow-hidden bg-stone-900 border border-[#E8E3D7] shadow-sm">
               {/* Map Controls Overlay Bar */}
               <div className="absolute top-3 left-3 right-3 z-20 flex items-center justify-between gap-2 pointer-events-none">
-                <div className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-xl border border-stone-200/80 shadow-md text-xs font-bold text-stone-800 flex items-center gap-2 pointer-events-auto">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-600 animate-pulse" />
+                <div className="bg-white/95 backdrop-blur-md px-3 py-1.5 rounded-3xl border border-[#E8E3D7] shadow-md text-xs font-bold text-[#26382E] flex items-center gap-2 pointer-events-auto">
+                  <span className="w-2.5 h-2.5 rounded-full bg-[#2A523D] hover:bg-[#234533] animate-pulse" />
                   <span className="truncate max-w-[200px]">
                     {language === 'bn' ? selectedDestination.name_bn : selectedDestination.name_en}
                   </span>
-                  <span className="text-stone-400 font-mono text-[11px]">
+                  <span className="text-[#8E9C93] font-mono text-[11px]">
                     {selectedDestination.latitude.toFixed(4)}, {selectedDestination.longitude.toFixed(4)}
                   </span>
                 </div>
 
                 <div className="flex items-center gap-1.5 pointer-events-auto">
                   {/* Zoom controls for direct embed */}
-                  <div className="bg-white/95 backdrop-blur-md rounded-xl border border-stone-200 shadow-md flex items-center overflow-hidden">
+                  <div className="bg-white/95 backdrop-blur-md rounded-3xl border border-[#E8E3D7] shadow-md flex items-center overflow-hidden">
                     <button
                       onClick={() => setZoomLevel((z) => Math.min(z + 1, 18))}
-                      className="px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-stone-100"
+                      className="px-2.5 py-1 text-xs font-bold text-[#3E5246] hover:bg-white"
                       title="Zoom In"
                     >
                       +
                     </button>
-                    <span className="text-[11px] font-mono px-1 text-stone-400">{zoomLevel}</span>
+                    <span className="text-[11px] font-mono px-1 text-[#8E9C93]">{zoomLevel}</span>
                     <button
                       onClick={() => setZoomLevel((z) => Math.max(z - 1, 6))}
-                      className="px-2.5 py-1 text-xs font-bold text-stone-700 hover:bg-stone-100"
+                      className="px-2.5 py-1 text-xs font-bold text-[#3E5246] hover:bg-white"
                       title="Zoom Out"
                     >
                       −
@@ -315,17 +354,17 @@ export const MapTab: React.FC = () => {
                     href={getGoogleMapsDirectionsUrl(selectedDestination)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="p-2 rounded-xl bg-white/95 hover:bg-white text-emerald-800 border border-stone-200 shadow-md transition-colors"
+                    className="p-2 rounded-3xl bg-white/95 hover:bg-white text-[#2A523D] border border-[#E8E3D7] shadow-md transition-colors"
                     title="Open Directions in Google Maps"
                   >
-                    <Navigation className="w-4 h-4 text-emerald-700" />
+                    <Navigation className="w-4 h-4 text-[#2A523D]" />
                   </a>
                 </div>
               </div>
 
               {/* MAP DISPLAY: Direct Google Maps Iframe Embed or Grid View */}
               {mapType === 'roadmap' || mapType === 'satellite' ? (
-                <div className="relative w-full h-[540px] sm:h-[620px] bg-stone-100">
+                <div className="relative w-full h-[540px] sm:h-[620px] bg-white">
                   <iframe
                     title={`Google Map - ${selectedDestination.name_en}`}
                     src={getGoogleMapsEmbedUrl(selectedDestination, mapType)}
@@ -415,7 +454,7 @@ export const MapTab: React.FC = () => {
 
               {/* Quick Jump Pin Strip */}
               <div className="p-3 bg-stone-900 border-t border-stone-800 overflow-x-auto no-scrollbar flex items-center gap-2">
-                <span className="text-[11px] font-bold text-stone-400 uppercase tracking-wider shrink-0 pl-1">
+                <span className="text-[11px] font-bold text-[#8E9C93] uppercase tracking-wider shrink-0 pl-1">
                   {language === 'bn' ? 'দ্রুত স্থান নির্বাচন:' : 'Quick Jump:'}
                 </span>
                 {filteredPins.map((dest) => {
@@ -424,13 +463,13 @@ export const MapTab: React.FC = () => {
                     <button
                       key={dest.id}
                       onClick={() => setSelectedPinId(dest.id)}
-                      className={`px-3 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
+                      className={`px-3 py-1.5 rounded-3xl text-xs font-bold whitespace-nowrap transition-all flex items-center gap-1.5 cursor-pointer shrink-0 ${
                         isSelected
-                          ? 'bg-emerald-600 text-white shadow-sm ring-1 ring-emerald-400'
-                          : 'bg-stone-800 text-stone-300 hover:bg-stone-700'
+                          ? 'bg-[#2A523D] hover:bg-[#234533] text-white shadow-sm ring-1 ring-emerald-400'
+                          : 'bg-stone-800 text-[#CBD8CE] hover:bg-stone-700'
                       }`}
                     >
-                      <MapPin className="w-3 h-3 text-emerald-300" />
+                      <MapPin className="w-3 h-3 text-[#2A523D]" />
                       <span>{language === 'bn' ? dest.name_bn : dest.name_en}</span>
                     </button>
                   );
@@ -441,17 +480,20 @@ export const MapTab: React.FC = () => {
 
           {/* DESTINATION INTEL DRAWER (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="p-5 sm:p-6 bg-white rounded-2xl sm:rounded-3xl border border-stone-200 shadow-sm space-y-4">
+            <div className="p-5 sm:p-6 glass-card space-y-4">
               {/* Header tags */}
-              <div className="flex items-center justify-between text-xs text-stone-500">
-                <span className="font-bold text-emerald-800 uppercase tracking-wider bg-emerald-50 px-2.5 py-1 rounded-lg border border-emerald-100">
+              <div className="flex items-center justify-between text-xs text-[#6B7B71]">
+                <span className="font-bold text-[#2A523D] uppercase tracking-wider bg-[#E5EDE7] px-2.5 py-1 rounded-lg border border-[#CBD8CE]">
                   {selectedDestination.division} Division · {selectedDestination.district_en}
                 </span>
 
                 {userLocationSimulated && (
-                  <span className="font-mono text-emerald-900 font-bold bg-stone-100 px-2.5 py-1 rounded-lg border border-stone-200 flex items-center gap-1">
-                    <Navigation className="w-3 h-3 text-emerald-700" />
-                    <span>~{calculateDistanceKm(selectedDestination.latitude, selectedDestination.longitude)} km from Dhaka</span>
+                  <span className="font-mono text-emerald-900 font-bold bg-white px-2.5 py-1 rounded-lg border border-[#E8E3D7] flex items-center gap-1">
+                    <Navigation className="w-3 h-3 text-[#2A523D]" />
+                    <span>
+                      ~{calculateDistanceKm(selectedDestination.latitude, selectedDestination.longitude)} km 
+                      {userCoords.isLive ? ' away' : ' from Dhaka'}
+                    </span>
                   </span>
                 )}
               </div>
@@ -459,12 +501,12 @@ export const MapTab: React.FC = () => {
               {/* Visual Thumbnail */}
               <div
                 onClick={() => setSelectedDestination(selectedDestination)}
-                className="cursor-pointer group overflow-hidden rounded-2xl border border-stone-200 relative shadow-2xs"
+                className="cursor-pointer group overflow-hidden rounded-3xl border border-[#E8E3D7] relative shadow-sm shadow-[#2A523D]/4"
               >
                 <DestinationVisual destination={selectedDestination} aspect="card" />
                 <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent flex items-end p-4">
                   <div>
-                    <h2 className="text-base sm:text-lg font-black text-white drop-shadow">
+                    <h2 className="text-base sm:text-lg font-black text-[#1D2A22] drop-shadow">
                       {language === 'bn' ? selectedDestination.name_bn : selectedDestination.name_en}
                     </h2>
                     <p className="text-xs text-emerald-200 font-medium">
@@ -475,11 +517,11 @@ export const MapTab: React.FC = () => {
               </div>
 
               {/* Live Weather & Status Bar */}
-              <div className="p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-xl border border-emerald-200/80 flex items-center justify-between gap-3 text-xs">
+              <div className="p-3.5 bg-gradient-to-r from-emerald-50 to-teal-50 rounded-3xl border border-[#CBD8CE]/80 flex items-center justify-between gap-3 text-xs">
                 <div className="flex items-center gap-2">
                   <CloudSun className="w-5 h-5 text-amber-500 shrink-0" />
                   <div>
-                    <p className="font-bold text-stone-900">
+                    <p className="font-bold text-white">
                       {weatherLoading ? (
                         'Fetching live weather...'
                       ) : liveWeather ? (
@@ -488,9 +530,9 @@ export const MapTab: React.FC = () => {
                         'Weather Available'
                       )}
                     </p>
-                    <p className="text-[11px] text-stone-500">
+                    <p className="text-[11px] text-[#6B7B71]">
                       {liveWeather ? (
-                        <span className="font-semibold text-emerald-800">
+                        <span className="font-semibold text-[#2A523D]">
                           ● {language === 'bn' ? liveWeather.safetyTitle_bn : liveWeather.safetyTitle_en}
                         </span>
                       ) : (
@@ -504,12 +546,12 @@ export const MapTab: React.FC = () => {
                   <span className="font-mono font-bold text-emerald-900 text-xs">
                     ৳{selectedDestination.budget_min_bdt.toLocaleString()}
                   </span>
-                  <p className="text-[10px] text-stone-500">Avg / Day</p>
+                  <p className="text-[10px] text-[#6B7B71]">Avg / Day</p>
                 </div>
               </div>
 
               {/* Description */}
-              <p className="text-xs text-stone-600 leading-relaxed">
+              <p className="text-xs text-[#566D60] leading-relaxed">
                 {language === 'bn'
                   ? selectedDestination.short_description_bn
                   : selectedDestination.short_description_en}
@@ -517,22 +559,22 @@ export const MapTab: React.FC = () => {
 
               {/* Travel Time & Road Intel */}
               <div className="grid grid-cols-2 gap-2.5 text-xs">
-                <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 space-y-1">
-                  <span className="text-[11px] font-semibold text-stone-500 flex items-center gap-1">
-                    <Clock className="w-3.5 h-3.5 text-emerald-700" />
+                <div className="p-3 bg-white rounded-3xl border border-[#E8E3D7] space-y-1">
+                  <span className="text-[11px] font-semibold text-[#6B7B71] flex items-center gap-1">
+                    <Clock className="w-3.5 h-3.5 text-[#2A523D]" />
                     Est. Travel Time
                   </span>
-                  <p className="font-bold text-stone-800 text-xs">
+                  <p className="font-bold text-[#26382E] text-xs">
                     {getEstimatedTravelTime(calculateDistanceKm(selectedDestination.latitude, selectedDestination.longitude))}
                   </p>
                 </div>
 
-                <div className="p-3 bg-stone-50 rounded-xl border border-stone-200 space-y-1">
-                  <span className="text-[11px] font-semibold text-stone-500 flex items-center gap-1">
-                    <MapPin className="w-3.5 h-3.5 text-emerald-700" />
+                <div className="p-3 bg-white rounded-3xl border border-[#E8E3D7] space-y-1">
+                  <span className="text-[11px] font-semibold text-[#6B7B71] flex items-center gap-1">
+                    <MapPin className="w-3.5 h-3.5 text-[#2A523D]" />
                     GPS Coordinates
                   </span>
-                  <p className="font-mono font-bold text-stone-800 text-xs">
+                  <p className="font-mono font-bold text-[#26382E] text-xs">
                     {selectedDestination.latitude.toFixed(3)}°N, {selectedDestination.longitude.toFixed(3)}°E
                   </p>
                 </div>
@@ -542,7 +584,7 @@ export const MapTab: React.FC = () => {
               <div className="pt-2 flex flex-col gap-2.5">
                 <button
                   onClick={() => setSelectedDestination(selectedDestination)}
-                  className="w-full py-3 rounded-xl bg-[#173B2E] hover:bg-[#267A5C] text-white text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-98 cursor-pointer"
+                  className="w-full py-3 rounded-full bg-[#2A523D] hover:bg-[#234533] text-[#F8F6F0] text-xs font-extrabold flex items-center justify-center gap-2 shadow-sm transition-transform active:scale-98 cursor-pointer"
                 >
                   <span>{language === 'bn' ? 'সম্পূর্ণ ভ্রমণ বিবরণ দেখুন' : 'Explore Full Guide & Tips'}</span>
                   <ArrowRight className="w-4 h-4" />
@@ -553,11 +595,11 @@ export const MapTab: React.FC = () => {
                     href={getGoogleMapsDirectionsUrl(selectedDestination)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="py-2.5 px-3 rounded-xl bg-white hover:bg-stone-50 text-stone-800 border border-stone-300 text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-2xs"
+                    className="py-2.5 px-3 rounded-3xl bg-white hover:bg-[#F2EFE9] text-[#26382E] border border-[#E8E3D7] text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm shadow-[#2A523D]/4"
                   >
-                    <Navigation className="w-3.5 h-3.5 text-emerald-700" />
+                    <Navigation className="w-3.5 h-3.5 text-[#2A523D]" />
                     <span>Get Directions</span>
-                    <ExternalLink className="w-3 h-3 text-stone-400" />
+                    <ExternalLink className="w-3 h-3 text-[#8E9C93]" />
                   </a>
 
                   <button
@@ -565,20 +607,20 @@ export const MapTab: React.FC = () => {
                       toggleSaveDestination(selectedDestination.id);
                       showToast(isSaved ? 'Removed from saved trips' : 'Saved to your destinations ✓');
                     }}
-                    className={`py-2.5 px-3 rounded-xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-2xs cursor-pointer ${
+                    className={`py-2.5 px-3 rounded-3xl border text-xs font-bold flex items-center justify-center gap-1.5 transition-colors shadow-sm shadow-[#2A523D]/4 cursor-pointer ${
                       isSaved
-                        ? 'bg-emerald-50 text-emerald-800 border-emerald-300'
-                        : 'bg-white hover:bg-stone-50 text-stone-700 border-stone-300'
+                        ? 'bg-[#E5EDE7] text-[#2A523D] border-emerald-300'
+                        : 'bg-white hover:bg-[#F2EFE9] text-[#3E5246] border-[#E8E3D7]'
                     }`}
                   >
                     {isSaved ? (
                       <>
-                        <BookmarkCheck className="w-3.5 h-3.5 text-emerald-700" />
+                        <BookmarkCheck className="w-3.5 h-3.5 text-[#2A523D]" />
                         <span>Saved</span>
                       </>
                     ) : (
                       <>
-                        <Bookmark className="w-3.5 h-3.5 text-stone-500" />
+                        <Bookmark className="w-3.5 h-3.5 text-[#6B7B71]" />
                         <span>Save Spot</span>
                       </>
                     )}
@@ -600,30 +642,30 @@ export const MapTab: React.FC = () => {
                   setSelectedPinId(dest.id);
                   setMapType('roadmap');
                 }}
-                className="p-4 rounded-2xl bg-white border border-stone-200 hover:border-emerald-700 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
+                className="p-4 rounded-3xl glass-panel hover:border-emerald-700 hover:shadow-md transition-all cursor-pointer flex flex-col justify-between space-y-3 group"
               >
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-bold uppercase tracking-wider text-[#2A523D] bg-[#E5EDE7] px-2 py-0.5 rounded">
                       {dest.division}
                     </span>
-                    <h3 className="text-sm font-extrabold text-stone-900 group-hover:text-emerald-800 transition-colors mt-1">
+                    <h3 className="text-sm font-extrabold text-[#1D2A22] group-hover:text-[#2A523D] transition-colors mt-1">
                       {language === 'bn' ? dest.name_bn : dest.name_en}
                     </h3>
-                    <p className="text-xs text-stone-500">{dest.district_en} District</p>
+                    <p className="text-xs text-[#6B7B71]">{dest.district_en} District</p>
                   </div>
-                  <span className="text-xs font-mono font-bold text-stone-700 bg-stone-100 px-2 py-1 rounded-lg">
+                  <span className="text-xs font-mono font-bold text-[#3E5246] bg-white px-2 py-1 rounded-lg">
                     ~{distance} km
                   </span>
                 </div>
 
-                <p className="text-xs text-stone-600 line-clamp-2">
+                <p className="text-xs text-[#566D60] line-clamp-2">
                   {language === 'bn' ? dest.short_description_bn : dest.short_description_en}
                 </p>
 
-                <div className="pt-2 border-t border-stone-100 flex items-center justify-between text-xs text-emerald-800 font-bold">
+                <div className="pt-2 border-t border-[#E8E3D7] flex items-center justify-between text-xs text-[#2A523D] font-bold">
                   <span>View on Google Map →</span>
-                  <span className="font-mono text-stone-800">৳{dest.budget_min_bdt.toLocaleString()} BDT</span>
+                  <span className="font-mono text-[#26382E]">৳{dest.budget_min_bdt.toLocaleString()} BDT</span>
                 </div>
               </div>
             );

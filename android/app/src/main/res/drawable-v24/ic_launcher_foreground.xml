@@ -1,0 +1,76 @@
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Warm Terracotta Sun -->
+    <path
+        android:fillColor="#C86B4F"
+        android:fillAlpha="0.9"
+        android:pathData="M 54,40 m -8,0 a 8,8 0 1,0 16,0 a 8,8 0 1,0 -16,0" />
+
+    <!-- Organic Zen Compass Ring -->
+    <path
+        android:strokeColor="#CBD8CE"
+        android:strokeWidth="1.2"
+        android:strokeAlpha="0.6"
+        android:fillColor="#00000000"
+        android:pathData="M 54,50 m -22,0 a 22,22 0 1,0 44,0 a 22,22 0 1,0 -44,0" />
+
+    <!-- 4 Cardinal Seed Ticks -->
+    <path
+        android:fillColor="#F8F6F0"
+        android:pathData="M 54,26 m -1.5,0 a 1.5,1.5 0 1,0 3,0 a 1.5,1.5 0 1,0 -3,0" />
+    <path
+        android:fillColor="#9CB3A3"
+        android:pathData="M 54,74 m -1.5,0 a 1.5,1.5 0 1,0 3,0 a 1.5,1.5 0 1,0 -3,0" />
+    <path
+        android:fillColor="#9CB3A3"
+        android:pathData="M 30,50 m -1.5,0 a 1.5,1.5 0 1,0 3,0 a 1.5,1.5 0 1,0 -3,0" />
+    <path
+        android:fillColor="#9CB3A3"
+        android:pathData="M 78,50 m -1.5,0 a 1.5,1.5 0 1,0 3,0 a 1.5,1.5 0 1,0 -3,0" />
+
+    <!-- North Needle (Linen Leaf) -->
+    <path
+        android:fillColor="#F8F6F0"
+        android:pathData="M 54,28 L 56.5,49 L 54,51 Z" />
+    <path
+        android:fillColor="#E2DDD0"
+        android:pathData="M 54,28 L 51.5,49 L 54,51 Z" />
+
+    <!-- South Needle (Deep Shadow) -->
+    <path
+        android:fillColor="#1A3326"
+        android:fillAlpha="0.8"
+        android:pathData="M 54,72 L 56.5,51 L 54,49 Z" />
+    <path
+        android:fillColor="#13261C"
+        android:fillAlpha="0.95"
+        android:pathData="M 54,72 L 51.5,51 L 54,49 Z" />
+
+    <!-- East Needle (Sage) -->
+    <path
+        android:fillColor="#CBD8CE"
+        android:pathData="M 74,50 L 55,48 L 54,50 Z" />
+    <path
+        android:fillColor="#88A390"
+        android:pathData="M 74,50 L 55,52 L 54,50 Z" />
+
+    <!-- West Needle (Soft Sage Light) -->
+    <path
+        android:fillColor="#DCE5DF"
+        android:pathData="M 34,50 L 53,48 L 54,50 Z" />
+    <path
+        android:fillColor="#CBD8CE"
+        android:pathData="M 34,50 L 53,52 L 54,50 Z" />
+
+    <!-- Zen Center Bead -->
+    <path
+        android:fillColor="#F8F6F0"
+        android:pathData="M 54,50 m -2,0 a 2,2 0 1,0 4,0 a 2,2 0 1,0 -4,0" />
+    <path
+        android:fillColor="#2D543E"
+        android:pathData="M 54,50 m -0.8,0 a 0.8,0.8 0 1,0 1.6,0 a 0.8,0.8 0 1,0 -1.6,0" />
+</vector>

@@ -35,7 +35,7 @@ export const LoginModal: React.FC = () => {
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   // Phone OTP Flow states
-  const [phoneNumber, setPhoneNumber] = useState('1712345678');
+  const [phoneNumber, setPhoneNumber] = useState('');
   const [otpSent, setOtpSent] = useState(false);
   const [otpDigits, setOtpDigits] = useState(['', '', '', '', '', '']);
   const [resendTimer, setResendTimer] = useState(45);
@@ -43,14 +43,14 @@ export const LoginModal: React.FC = () => {
   const otpInputRefs = useRef<(HTMLInputElement | null)[]>([]);
 
   // Email Sign-In states
-  const [email, setEmail] = useState('siyam.gamerx2003@gmail.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [rememberMe, setRememberMe] = useState(true);
 
   // Registration states
-  const [regName, setRegName] = useState('Siyam Ahmed');
+  const [regName, setRegName] = useState('');
   const [regEmail, setRegEmail] = useState('');
-  const [regPhone, setRegPhone] = useState('1712345678');
+  const [regPhone, setRegPhone] = useState('');
   const [regPassword, setRegPassword] = useState('');
   const [regConfirmPassword, setRegConfirmPassword] = useState('');
   const [travelerType, setTravelerType] = useState<TravelerType>('Domestic Explorer');
@@ -58,7 +58,7 @@ export const LoginModal: React.FC = () => {
   const [selectedAvatar, setSelectedAvatar] = useState(
     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80'
   );
-  const [nidVerified, setNidVerified] = useState(true);
+  const [nidVerified, setNidVerified] = useState(false);
 
   // Forgot password states
   const [forgotIdentifier, setForgotIdentifier] = useState('');
@@ -68,7 +68,7 @@ export const LoginModal: React.FC = () => {
   const avatarOptions = [
     {
       url: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=300&q=80',
-      label: 'Siyam (Backpacker)',
+      label: 'Backpacker',
     },
     {
       url: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=300&q=80',
@@ -239,11 +239,20 @@ export const LoginModal: React.FC = () => {
 
   // Google One-Tap Sign In
   const handleGoogleSignIn = () => {
-    const result = authService.signInWithEmail('siyam.gamerx2003@gmail.com', 'password123');
-    if (result.success && result.user) {
-      loginUser(result.user);
-      showToast('Signed in with Google (siyam.gamerx2003@gmail.com) ✓');
+    const accounts = authService.getAllAccounts();
+    const googleAccount = accounts.find((a) => a.email.endsWith('@gmail.com'));
+    if (googleAccount) {
+      const result = authService.signInWithEmail(googleAccount.email, googleAccount.password);
+      if (result.success && result.user) {
+        loginUser(result.user);
+        showToast(`Signed in with Google as ${result.user.name} ✓`);
+        return;
+      }
     }
+    // Direct user to define their own Google name and email
+    setAuthTab('signup');
+    setErrorMessage(null);
+    showToast('Enter your Google name and Gmail to create your traveler profile');
   };
 
   // Quick Account Login
@@ -276,23 +285,23 @@ export const LoginModal: React.FC = () => {
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/80 backdrop-blur-md animate-fadeIn">
-      <div className="relative w-full max-w-lg bg-white rounded-3xl shadow-2xl border border-stone-200 overflow-hidden flex flex-col max-h-[92vh]">
-        {/* Top Gradient Header */}
-        <div className="p-5 sm:p-6 bg-gradient-to-r from-[#173B2E] via-[#204d3c] to-[#267A5C] text-white relative">
+      <div className="relative w-full max-w-lg bg-[#FAF8F3] border border-[#E8E3D7] rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh]">
+        {/* Top Organic Header */}
+        <div className="p-5 sm:p-6 bg-[#2A523D] text-[#F8F6F0] relative">
           <button
             onClick={() => setIsLoginModalOpen(false)}
-            className="absolute top-4 right-4 p-2 rounded-full bg-black/30 hover:bg-black/50 text-white transition-colors"
+            className="absolute top-4 right-4 p-2 rounded-full bg-white/10 hover:bg-white/20 text-[#F8F6F0] transition-colors"
             aria-label="Close dialog"
           >
             <X className="w-4 h-4" />
           </button>
 
-          <div className="flex items-center gap-2 text-emerald-300 text-xs font-semibold uppercase tracking-wider mb-1">
-            <Compass className="w-4 h-4 text-emerald-400" />
+          <div className="flex items-center gap-2 text-emerald-200 text-xs font-semibold uppercase tracking-wider mb-1">
+            <Compass className="w-4 h-4 text-emerald-300" />
             <span>TOCA Traveler Passport & Account</span>
           </div>
 
-          <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+          <h2 className="text-xl sm:text-2xl font-extrabold text-[#F8F6F0]">
             {authTab === 'signup'
               ? 'Create Traveler Profile'
               : authTab === 'forgot'
@@ -305,27 +314,27 @@ export const LoginModal: React.FC = () => {
 
           {/* Tab Selector */}
           {authTab !== 'forgot' && (
-            <div className="mt-4 flex items-center p-1 bg-black/30 backdrop-blur-md rounded-xl text-xs font-semibold">
+            <div className="mt-4 flex items-center p-1 bg-black/20 backdrop-blur-md rounded-full text-xs font-semibold">
               <button
                 onClick={() => {
                   setAuthTab('phone');
                   setOtpSent(false);
                 }}
-                className={`flex-1 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-1.5 rounded-full transition-all flex items-center justify-center gap-1.5 ${
                   authTab === 'phone'
-                    ? 'bg-white text-stone-900 shadow-sm'
-                    : 'text-white/80 hover:text-white'
+                    ? 'bg-[#F8F6F0] text-[#2A523D] shadow-sm font-bold'
+                    : 'text-emerald-100 hover:text-white'
                 }`}
               >
-                <Smartphone className="w-3.5 h-3.5 text-emerald-600" />
+                <Smartphone className="w-3.5 h-3.5" />
                 <span>Mobile OTP</span>
               </button>
               <button
                 onClick={() => setAuthTab('email')}
-                className={`flex-1 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-1.5 rounded-full transition-all flex items-center justify-center gap-1.5 ${
                   authTab === 'email'
-                    ? 'bg-white text-stone-900 shadow-sm'
-                    : 'text-white/80 hover:text-white'
+                    ? 'bg-[#F8F6F0] text-[#2A523D] shadow-sm font-bold'
+                    : 'text-emerald-100 hover:text-white'
                 }`}
               >
                 <Mail className="w-3.5 h-3.5" />
@@ -333,10 +342,10 @@ export const LoginModal: React.FC = () => {
               </button>
               <button
                 onClick={() => setAuthTab('signup')}
-                className={`flex-1 py-1.5 rounded-lg transition-all flex items-center justify-center gap-1.5 ${
+                className={`flex-1 py-1.5 rounded-full transition-all flex items-center justify-center gap-1.5 ${
                   authTab === 'signup'
-                    ? 'bg-white text-stone-900 shadow-sm'
-                    : 'text-white/80 hover:text-white'
+                    ? 'bg-[#F8F6F0] text-[#2A523D] shadow-sm font-bold'
+                    : 'text-emerald-100 hover:text-white'
                 }`}
               >
                 <User className="w-3.5 h-3.5" />
@@ -350,8 +359,8 @@ export const LoginModal: React.FC = () => {
         <div className="p-5 sm:p-6 space-y-4 overflow-y-auto">
           {/* Error Banner */}
           {errorMessage && (
-            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-800 flex items-start gap-2 animate-fadeIn">
-              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
+            <div className="p-3 bg-[#F7EBE7] border border-[#EDD4CC] rounded-3xl text-xs text-rose-800 flex items-start gap-2 animate-fadeIn">
+              <AlertCircle className="w-4 h-4 text-[#C86B4F] shrink-0 mt-0.5" />
               <div className="flex-1 font-medium">{errorMessage}</div>
             </div>
           )}
@@ -361,7 +370,7 @@ export const LoginModal: React.FC = () => {
             <button
               onClick={handleGoogleSignIn}
               type="button"
-              className="w-full py-2.5 px-4 rounded-xl border border-stone-300 hover:bg-stone-50 text-stone-800 font-semibold text-xs flex items-center justify-center gap-2 shadow-2xs transition-all"
+              className="w-full py-2.5 px-4 rounded-3xl border border-[#E8E3D7] hover:bg-white text-[#26382E] font-semibold text-xs flex items-center justify-center gap-2 shadow-sm shadow-[#2A523D]/4 transition-all"
             >
               <svg className="w-4 h-4" viewBox="0 0 24 24">
                 <path
@@ -381,51 +390,11 @@ export const LoginModal: React.FC = () => {
                   d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.06l3.66 2.84c.87-2.6 3.3-4.52 6.16-4.52z"
                 />
               </svg>
-              <span>Continue with Google (siyam.gamerx2003@gmail.com)</span>
+              <span>Continue with Google</span>
             </button>
           )}
 
-          {/* Quick Demo Accounts Strip */}
-          {authTab !== 'signup' && authTab !== 'forgot' && (
-            <div className="space-y-1.5 p-3 bg-stone-50 rounded-2xl border border-stone-200">
-              <span className="text-[10px] font-bold text-stone-500 uppercase tracking-wider block">
-                ⚡ Quick Traveler Login Profiles
-              </span>
-              <div className="grid grid-cols-2 gap-2 text-xs">
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('siyam.gamerx2003@gmail.com')}
-                  className="p-2 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 hover:border-emerald-300 text-left transition-all shadow-2xs flex items-center gap-2"
-                >
-                  <img
-                    src={avatarOptions[0].url}
-                    alt="Siyam"
-                    className="w-7 h-7 rounded-full object-cover ring-1 ring-emerald-500 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="font-bold text-stone-900 truncate text-[11px]">Siyam Ahmed</p>
-                    <p className="text-[10px] text-emerald-800 truncate">Urban Backpacker</p>
-                  </div>
-                </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleQuickLogin('anika.archaeology@heritage.bd')}
-                  className="p-2 rounded-xl bg-white hover:bg-emerald-50 border border-stone-200 hover:border-emerald-300 text-left transition-all shadow-2xs flex items-center gap-2"
-                >
-                  <img
-                    src={avatarOptions[2].url}
-                    alt="Anika"
-                    className="w-7 h-7 rounded-full object-cover ring-1 ring-amber-500 shrink-0"
-                  />
-                  <div className="min-w-0">
-                    <p className="font-bold text-stone-900 truncate text-[11px]">Dr. Anika</p>
-                    <p className="text-[10px] text-amber-800 truncate">Heritage Scholar</p>
-                  </div>
-                </button>
-              </div>
-            </div>
-          )}
 
           {/* MODE 1: Mobile SMS OTP */}
           {authTab === 'phone' && (
@@ -433,11 +402,11 @@ export const LoginModal: React.FC = () => {
               {!otpSent ? (
                 <form onSubmit={handleSendOtp} className="space-y-4">
                   <div>
-                    <label className="block text-xs font-bold text-stone-800 mb-1.5">
+                    <label className="block text-xs font-bold text-[#26382E] mb-1.5">
                       Bangladesh Mobile Number
                     </label>
                     <div className="relative flex items-center">
-                      <div className="absolute left-3 flex items-center gap-1.5 text-stone-600 font-bold text-xs pointer-events-none border-r border-stone-200 pr-2">
+                      <div className="absolute left-3 flex items-center gap-1.5 text-[#566D60] font-bold text-xs pointer-events-none border-r border-[#E8E3D7] pr-2">
                         <span className="text-sm">🇧🇩</span>
                         <span>+880</span>
                       </div>
@@ -448,17 +417,17 @@ export const LoginModal: React.FC = () => {
                         placeholder="1712-345678"
                         maxLength={10}
                         required
-                        className="w-full pl-22 pr-4 py-2.5 rounded-xl border border-stone-300 text-sm font-mono font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                        className="w-full pl-22 pr-4 py-2.5 rounded-3xl border border-[#E8E3D7] text-sm font-mono font-medium focus:outline-none focus:ring-2 focus:ring-emerald-700"
                       />
                     </div>
-                    <p className="text-[11px] text-stone-500 mt-1">
+                    <p className="text-[11px] text-[#6B7B71] mt-1">
                       Works with all operators: Grameenphone, Banglalink, Robi, Teletalk, Airtel.
                     </p>
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                    className="w-full py-3 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
                   >
                     <span>Send SMS Verification Code</span>
                     <ArrowRight className="w-4 h-4" />
@@ -468,7 +437,7 @@ export const LoginModal: React.FC = () => {
                 /* OTP Verification Screen */
                 <form onSubmit={handleVerifyOtp} className="space-y-4 animate-fadeIn">
                   {/* Simulated Incoming SMS Banner */}
-                  <div className="p-3.5 bg-emerald-900 text-white rounded-xl shadow-md border border-emerald-700 space-y-1">
+                  <div className="p-3.5 bg-emerald-900 text-white rounded-3xl shadow-md border border-emerald-700 space-y-1">
                     <div className="flex items-center justify-between text-[11px] text-emerald-200 font-mono">
                       <span>📲 SMS: +880-TOCA-BD</span>
                       <span>Just now</span>
@@ -479,7 +448,7 @@ export const LoginModal: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-stone-800 mb-2 text-center">
+                    <label className="block text-xs font-bold text-[#26382E] mb-2 text-center">
                       Enter 6-Digit Code sent to +880 {phoneNumber}
                     </label>
 
@@ -500,7 +469,7 @@ export const LoginModal: React.FC = () => {
                           value={digit}
                           onChange={(e) => handleOtpDigitChange(i, e.target.value)}
                           onKeyDown={(e) => handleOtpKeyDown(i, e)}
-                          className="w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-bold font-mono rounded-xl border-2 border-emerald-600 bg-stone-50 text-stone-900 focus:bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700 transition-all"
+                          className="w-11 h-12 sm:w-12 sm:h-13 text-center text-lg font-bold font-mono rounded-3xl border-2 border-[#2A523D] bg-white text-[#1D2A22] focus:outline-none focus:ring-2 focus:ring-[#2A523D] transition-all"
                         />
                       ))}
                     </div>
@@ -510,12 +479,12 @@ export const LoginModal: React.FC = () => {
                     <button
                       type="button"
                       onClick={handleFillDemoOtp}
-                      className="text-emerald-800 font-bold hover:underline flex items-center gap-1"
+                      className="text-[#2A523D] font-bold hover:underline flex items-center gap-1"
                     >
                       <span>⚡ Auto-fill 849201</span>
                     </button>
 
-                    <span className="text-stone-500 font-mono">
+                    <span className="text-[#6B7B71] font-mono">
                       {resendTimer > 0 ? (
                         `Resend in ${resendTimer}s`
                       ) : (
@@ -527,7 +496,7 @@ export const LoginModal: React.FC = () => {
                             setResendTimer(45);
                             showToast(`New SMS code sent!`);
                           }}
-                          className="text-emerald-800 font-bold hover:underline"
+                          className="text-[#2A523D] font-bold hover:underline"
                         >
                           Resend Code
                         </button>
@@ -537,7 +506,7 @@ export const LoginModal: React.FC = () => {
 
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                    className="w-full py-3 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Verify & Sign In</span>
@@ -549,7 +518,7 @@ export const LoginModal: React.FC = () => {
                       setOtpSent(false);
                       setErrorMessage(null);
                     }}
-                    className="w-full text-center text-xs text-stone-500 hover:text-stone-700 font-medium"
+                    className="w-full text-center text-xs text-[#6B7B71] hover:text-[#3E5246] font-medium"
                   >
                     ← Change phone number
                   </button>
@@ -562,66 +531,66 @@ export const LoginModal: React.FC = () => {
           {authTab === 'email' && (
             <form onSubmit={handleEmailSignIn} className="space-y-4">
               <div>
-                <label className="block text-xs font-bold text-stone-800 mb-1">
+                <label className="block text-xs font-bold text-[#26382E] mb-1">
                   Email Address
                 </label>
                 <div className="relative flex items-center">
-                  <Mail className="absolute left-3.5 w-4 h-4 text-stone-400 pointer-events-none" />
+                  <Mail className="absolute left-3.5 w-4 h-4 text-[#8E9C93] pointer-events-none" />
                   <input
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    placeholder="siyam.gamerx2003@gmail.com"
-                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    placeholder="traveler@example.com"
+                    className="w-full pl-10 pr-4 py-2.5 rounded-3xl border border-[#E8E3D7] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="text-xs font-bold text-stone-800">Password</label>
+                  <label className="text-xs font-bold text-[#26382E]">Password</label>
                   <button
                     type="button"
                     onClick={() => {
                       setForgotIdentifier(email);
                       setAuthTab('forgot');
                     }}
-                    className="text-xs text-emerald-800 font-semibold hover:underline"
+                    className="text-xs text-[#2A523D] font-semibold hover:underline"
                   >
                     Forgot Password?
                   </button>
                 </div>
                 <div className="relative flex items-center">
-                  <Lock className="absolute left-3.5 w-4 h-4 text-stone-400 pointer-events-none" />
+                  <Lock className="absolute left-3.5 w-4 h-4 text-[#8E9C93] pointer-events-none" />
                   <input
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
                     placeholder="Your password"
-                    className="w-full pl-10 pr-10 py-2.5 rounded-xl border border-stone-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full pl-10 pr-10 py-2.5 rounded-3xl border border-[#E8E3D7] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 text-stone-400 hover:text-stone-600"
+                    className="absolute right-3 text-[#8E9C93] hover:text-[#566D60]"
                   >
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
-                <p className="text-[11px] text-stone-400 mt-1">
-                  Default demo password: <code className="text-emerald-800 font-bold">password123</code>
+                <p className="text-[11px] text-[#8E9C93] mt-1">
+                  Default demo password: <code className="text-[#2A523D] font-bold">password123</code>
                 </p>
               </div>
 
               <div className="flex items-center justify-between text-xs">
-                <label className="flex items-center gap-2 cursor-pointer text-stone-700">
+                <label className="flex items-center gap-2 cursor-pointer text-[#3E5246]">
                   <input
                     type="checkbox"
                     checked={rememberMe}
                     onChange={(e) => setRememberMe(e.target.checked)}
-                    className="w-3.5 h-3.5 text-emerald-700 rounded"
+                    className="w-3.5 h-3.5 text-[#2A523D] rounded"
                   />
                   <span>Remember my login on this device</span>
                 </label>
@@ -629,18 +598,18 @@ export const LoginModal: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                className="w-full py-3 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
               >
                 <span>Sign In with Email</span>
                 <ArrowRight className="w-4 h-4" />
               </button>
 
-              <div className="text-center pt-1 text-xs text-stone-500">
+              <div className="text-center pt-1 text-xs text-[#6B7B71]">
                 Don't have an account?{' '}
                 <button
                   type="button"
                   onClick={() => setAuthTab('signup')}
-                  className="text-emerald-800 font-bold hover:underline"
+                  className="text-[#2A523D] font-bold hover:underline"
                 >
                   Create one now
                 </button>
@@ -652,44 +621,44 @@ export const LoginModal: React.FC = () => {
           {authTab === 'signup' && (
             <form onSubmit={handleSignUp} className="space-y-3.5">
               <div>
-                <label className="block text-xs font-bold text-stone-800 mb-1">Full Name *</label>
+                <label className="block text-xs font-bold text-[#26382E] mb-1">Full Name *</label>
                 <input
                   type="text"
                   value={regName}
                   onChange={(e) => setRegName(e.target.value)}
                   required
-                  placeholder="e.g. Siyam Ahmed"
-                  className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                  placeholder="e.g. Your Name"
+                  className="w-full px-3.5 py-2 rounded-3xl border border-[#E8E3D7] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
                 />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-stone-800 mb-1">Email *</label>
+                  <label className="block text-xs font-bold text-[#26382E] mb-1">Email *</label>
                   <input
                     type="email"
                     value={regEmail}
                     onChange={(e) => setRegEmail(e.target.value)}
                     required
                     placeholder="name@example.com"
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full px-3.5 py-2 rounded-3xl border border-[#E8E3D7] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-stone-800 mb-1">Mobile (+880)</label>
+                  <label className="block text-xs font-bold text-[#26382E] mb-1">Mobile (+880)</label>
                   <input
                     type="tel"
                     value={regPhone}
                     onChange={(e) => setRegPhone(e.target.value.replace(/\D/g, ''))}
                     placeholder="1712-345678"
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full px-3.5 py-2 rounded-3xl border border-[#E8E3D7] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-stone-800 mb-1">
+                  <label className="block text-xs font-bold text-[#26382E] mb-1">
                     Password (min 6 chars) *
                   </label>
                   <input
@@ -698,11 +667,11 @@ export const LoginModal: React.FC = () => {
                     onChange={(e) => setRegPassword(e.target.value)}
                     required
                     placeholder="••••••••"
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full px-3.5 py-2 rounded-3xl border border-[#E8E3D7] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-stone-800 mb-1">
+                  <label className="block text-xs font-bold text-[#26382E] mb-1">
                     Confirm Password *
                   </label>
                   <input
@@ -711,18 +680,18 @@ export const LoginModal: React.FC = () => {
                     onChange={(e) => setRegConfirmPassword(e.target.value)}
                     required
                     placeholder="••••••••"
-                    className="w-full px-3.5 py-2 rounded-xl border border-stone-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full px-3.5 py-2 rounded-3xl border border-[#E8E3D7] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700"
                   />
                 </div>
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-stone-800 mb-1">Home Division</label>
+                  <label className="block text-xs font-bold text-[#26382E] mb-1">Home Division</label>
                   <select
                     value={homeDivision}
                     onChange={(e) => setHomeDivision(e.target.value as Division)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full px-3 py-2 rounded-3xl border border-[#E8E3D7] text-xs bg-white text-[#1D2A22] focus:outline-none focus:ring-2 focus:ring-[#2A523D]"
                   >
                     {['Dhaka', 'Chattogram', 'Sylhet', 'Khulna', 'Rajshahi', 'Barishal', 'Rangpur', 'Mymensingh'].map(
                       (div) => (
@@ -734,11 +703,11 @@ export const LoginModal: React.FC = () => {
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-stone-800 mb-1">Traveler Type</label>
+                  <label className="block text-xs font-bold text-[#26382E] mb-1">Traveler Type</label>
                   <select
                     value={travelerType}
                     onChange={(e) => setTravelerType(e.target.value as TravelerType)}
-                    className="w-full px-3 py-2 rounded-xl border border-stone-300 text-xs bg-white focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                    className="w-full px-3 py-2 rounded-3xl border border-[#E8E3D7] text-xs bg-white text-[#1D2A22] focus:outline-none focus:ring-2 focus:ring-[#2A523D]"
                   >
                     <option value="Domestic Explorer">Domestic Explorer</option>
                     <option value="Student Backpacker">Student Backpacker</option>
@@ -751,17 +720,17 @@ export const LoginModal: React.FC = () => {
 
               {/* Avatar Selector */}
               <div>
-                <label className="block text-xs font-bold text-stone-800 mb-1">Select Avatar</label>
+                <label className="block text-xs font-bold text-[#26382E] mb-1">Select Avatar</label>
                 <div className="grid grid-cols-4 gap-2">
                   {avatarOptions.map((opt, i) => (
                     <button
                       key={i}
                       type="button"
                       onClick={() => setSelectedAvatar(opt.url)}
-                      className={`p-1 rounded-xl border-2 transition-all flex flex-col items-center gap-1 ${
+                      className={`p-1 rounded-3xl border-2 transition-all flex flex-col items-center gap-1 ${
                         selectedAvatar === opt.url
-                          ? 'border-emerald-700 ring-2 ring-emerald-400 bg-emerald-50'
-                          : 'border-transparent hover:border-stone-200'
+                          ? 'border-emerald-700 ring-2 ring-emerald-400 bg-[#E5EDE7]'
+                          : 'border-transparent hover:border-[#E8E3D7]'
                       }`}
                     >
                       <img
@@ -769,7 +738,7 @@ export const LoginModal: React.FC = () => {
                         alt={opt.label}
                         className="w-10 h-10 rounded-full object-cover"
                       />
-                      <span className="text-[9px] text-stone-600 font-medium truncate w-full text-center">
+                      <span className="text-[9px] text-[#566D60] font-medium truncate w-full text-center">
                         {opt.label.split(' ')[0]}
                       </span>
                     </button>
@@ -779,18 +748,18 @@ export const LoginModal: React.FC = () => {
 
               <button
                 type="submit"
-                className="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
+                className="w-full py-3 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white font-bold text-sm flex items-center justify-center gap-2 shadow-md transition-all cursor-pointer"
               >
                 <CheckCircle2 className="w-4 h-4" />
                 <span>Create Account & Start Traveling</span>
               </button>
 
-              <div className="text-center text-xs text-stone-500">
+              <div className="text-center text-xs text-[#6B7B71]">
                 Already registered?{' '}
                 <button
                   type="button"
                   onClick={() => setAuthTab('email')}
-                  className="text-emerald-800 font-bold hover:underline"
+                  className="text-[#2A523D] font-bold hover:underline"
                 >
                   Sign In instead
                 </button>
@@ -803,7 +772,7 @@ export const LoginModal: React.FC = () => {
             <div className="space-y-4">
               {forgotStep === 'input' ? (
                 <form onSubmit={handleResetPassword} className="space-y-4">
-                  <div className="p-3 bg-amber-50 rounded-xl border border-amber-200 text-xs text-amber-900">
+                  <div className="p-3 bg-amber-50 rounded-3xl border border-amber-500/20 text-xs text-amber-900">
                     <p className="font-bold">Password Recovery</p>
                     <p className="text-[11px] text-amber-800 mt-0.5">
                       Enter the email or phone number associated with your TOCA account to set a new password.
@@ -811,7 +780,7 @@ export const LoginModal: React.FC = () => {
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-stone-800 mb-1">
+                    <label className="block text-xs font-bold text-[#26382E] mb-1">
                       Email or Mobile (+880)
                     </label>
                     <input
@@ -819,13 +788,13 @@ export const LoginModal: React.FC = () => {
                       value={forgotIdentifier}
                       onChange={(e) => setForgotIdentifier(e.target.value)}
                       required
-                      placeholder="e.g. siyam.gamerx2003@gmail.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                      placeholder="e.g. traveler@example.com"
+                      className="w-full px-3.5 py-2.5 rounded-3xl border border-[#E8E3D7] text-sm focus:outline-none focus:ring-2 focus:ring-emerald-700"
                     />
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold text-stone-800 mb-1">
+                    <label className="block text-xs font-bold text-[#26382E] mb-1">
                       New Password (min 6 chars)
                     </label>
                     <input
@@ -834,13 +803,13 @@ export const LoginModal: React.FC = () => {
                       onChange={(e) => setForgotNewPassword(e.target.value)}
                       required
                       placeholder="Enter new password"
-                      className="w-full px-3.5 py-2.5 rounded-xl border border-stone-300 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700"
+                      className="w-full px-3.5 py-2.5 rounded-3xl border border-[#E8E3D7] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-emerald-700"
                     />
                   </div>
 
                   <button
                     type="submit"
-                    className="w-full py-3 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold text-sm shadow-md transition-all cursor-pointer"
+                    className="w-full py-3 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white font-bold text-sm shadow-md transition-all cursor-pointer"
                   >
                     Update Password & Save
                   </button>
@@ -848,19 +817,19 @@ export const LoginModal: React.FC = () => {
                   <button
                     type="button"
                     onClick={() => setAuthTab('email')}
-                    className="w-full text-center text-xs text-stone-500 hover:text-stone-700"
+                    className="w-full text-center text-xs text-[#6B7B71] hover:text-[#3E5246]"
                   >
                     ← Back to Sign In
                   </button>
                 </form>
               ) : (
                 <div className="text-center py-6 space-y-4">
-                  <div className="w-12 h-12 bg-emerald-100 text-emerald-800 rounded-full flex items-center justify-center mx-auto">
+                  <div className="w-12 h-12 bg-[#E5EDE7] text-[#2A523D] rounded-full flex items-center justify-center mx-auto">
                     <Check className="w-6 h-6 stroke-[3]" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-base text-stone-900">Password Updated!</h3>
-                    <p className="text-xs text-stone-500 mt-1">
+                    <h3 className="font-bold text-base text-[#1D2A22]">Password Updated!</h3>
+                    <p className="text-xs text-[#6B7B71] mt-1">
                       You can now log in with your updated credentials.
                     </p>
                   </div>
@@ -869,7 +838,7 @@ export const LoginModal: React.FC = () => {
                       setAuthTab('email');
                       setForgotStep('input');
                     }}
-                    className="px-6 py-2.5 rounded-xl bg-emerald-800 text-white font-bold text-xs"
+                    className="px-6 py-2.5 rounded-3xl bg-[#2A523D] hover:bg-[#234533] text-white font-bold text-xs"
                   >
                     Sign In Now
                   </button>
